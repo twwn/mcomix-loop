@@ -24,6 +24,7 @@
 * [The docs may be restructured](2026-09-26-the-docs-may-be-restructured.md) - unconfirmed
 * [The source archive is .tar.xz](2026-09-26-the-source-archive-is-tar-xz.md) - unconfirmed
 * [The Windows packages carry one MComix executable, without a console](2026-09-26-the-windows-packages-carry-one-mcomix.md) - unconfirmed
+* [Windows: an open book does not hold its archive](2026-10-03-windows-an-open-book-does-not-hold-its-archive.md) - unconfirmed
 
 ## How this installation works
 
@@ -33,3 +34,7 @@
 * [A second loop session is not usually intended](2026-09-24-a-second-loop-session-is-not-usually-intended.md) - unconfirmed
 * [A broken release is replaced, not followed by .1](2026-09-26-a-broken-release-is-replaced-not-followed-by-1.md) - unconfirmed
 * [The loop reads the CI's results itself](2026-09-26-the-loop-reads-the-ci-s-results-itself.md) - unconfirmed
+* [Changelog entries link their SourceForge tickets](2026-10-03-changelog-entries-link-their-sourceforge-tickets.md) - unconfirmed
+* [No CODE_OF_CONDUCT.md](2026-10-03-no-code-of-conduct-md.md) - unconfirmed
+* [PNGs go through pngquant, SVGs through svgo](2026-10-03-pngs-go-through-pngquant-svgs-through-svgo.md) - unconfirmed
+* [Windows tests run on every push](2026-10-03-windows-tests-run-on-every-push.md) - unconfirmed
