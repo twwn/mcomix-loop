@@ -24,7 +24,26 @@
 * [The docs may be restructured](2026-09-26-the-docs-may-be-restructured.md) - unconfirmed
 * [The source archive is .tar.xz](2026-09-26-the-source-archive-is-tar-xz.md) - unconfirmed
 * [The Windows packages carry one MComix executable, without a console](2026-09-26-the-windows-packages-carry-one-mcomix.md) - unconfirmed
+* [A version keeps its leading zero, except in Python's own records](2026-10-03-a-version-keeps-its-leading-zero-except-in.md) - unconfirmed
+* [Next and Previous archive cross into the neighbouring folder](2026-10-03-next-and-previous-archive-cross-into-the.md) - unconfirmed
+* [Page Down/Up across folders keeps the kind of book](2026-10-03-page-down-up-across-folders-keeps-the-kind-of.md) - unconfirmed
+* [The automatic thread setting is not tuned on one machine](2026-10-03-the-automatic-thread-setting-is-not-tuned-on.md) - unconfirmed
+* [The Flatpak is io.github.twwn.mcomix, named MComix](2026-10-03-the-flatpak-is-io-github-twwn-mcomix-named.md) - unconfirmed
+* [The folder walk stops at the shelf](2026-10-03-the-folder-walk-stops-at-the-shelf.md) - unconfirmed
 * [Windows: an open book does not hold its archive](2026-10-03-windows-an-open-book-does-not-hold-its-archive.md) - unconfirmed
+* [Shift+Delete deletes permanently, after asking](2026-10-04-shift-delete-deletes-permanently-after-asking.md) - unconfirmed
+* [A picked-out page is outlined in red](2026-10-05-a-picked-out-page-is-outlined-in-red.md) - unconfirmed
+* [Delete where the trash refuses the file](2026-10-05-delete-where-the-trash-refuses-the-file.md) - unconfirmed
+* [Status bar separators, centred fields, double-page join](2026-10-06-status-bar-separators-centred-fields-double.md) - unconfirmed
+* [The status bar shows the date of the page on screen](2026-10-06-the-status-bar-shows-the-date-of-the-page-on.md) - unconfirmed
+* [No named settings sets, no bookmark numbers](2026-10-10-no-named-settings-sets-no-bookmark-numbers.md) - unconfirmed
+* [Rotation remembered per page](2026-10-10-rotation-remembered-per-page.md) - unconfirmed
+* [The fullscreen page number is one dropdown](2026-10-10-the-fullscreen-page-number-is-one-dropdown.md) - unconfirmed
+* [Integrations marked as not yet live](2026-10-29-integrations-marked-as-not-yet-live.md) - unconfirmed
+* [The KFX reader stays clean-room](2026-10-30-the-kfx-reader-stays-clean-room.md) - unconfirmed
+* [Bundle jxrlib in the Windows packages and the Flatpak](2026-10-31-bundle-jxrlib-in-the-windows-packages-and-the.md) - unconfirmed
+* [Security reports answered within about a week](2026-10-31-security-reports-answered-within-about-a-week.md) - unconfirmed
+* [An unset FLATPAK_UPDATES_TOKEN is not a failure](2026-11-02-an-unset-flatpak-updates-token-is-not-a-failure.md) - unconfirmed
 
 ## How this installation works
 
@@ -34,7 +53,16 @@
 * [A second loop session is not usually intended](2026-09-24-a-second-loop-session-is-not-usually-intended.md) - unconfirmed
 * [A broken release is replaced, not followed by .1](2026-09-26-a-broken-release-is-replaced-not-followed-by-1.md) - unconfirmed
 * [The loop reads the CI's results itself](2026-09-26-the-loop-reads-the-ci-s-results-itself.md) - unconfirmed
+* [An rm guards every variable in its path](2026-10-03-an-rm-guards-every-variable-in-its-path.md) - unconfirmed
+* [ChangeLog entries are drafted outside the tree until the release commit](2026-10-03-changelog-entries-are-drafted-outside-the-tree.md) - unconfirmed
 * [Changelog entries link their SourceForge tickets](2026-10-03-changelog-entries-link-their-sourceforge-tickets.md) - unconfirmed
 * [No CODE_OF_CONDUCT.md](2026-10-03-no-code-of-conduct-md.md) - unconfirmed
 * [PNGs go through pngquant, SVGs through svgo](2026-10-03-pngs-go-through-pngquant-svgs-through-svgo.md) - unconfirmed
 * [Windows tests run on every push](2026-10-03-windows-tests-run-on-every-push.md) - unconfirmed
+* [Leads and issues in the loop's own order](2026-10-10-leads-and-issues-in-the-loop-s-own-order.md) - unconfirmed
+* [Behaviour questions are settled by what a user would naturally expect](2026-10-16-behaviour-questions-are-settled-by-what-a-user.md) - unconfirmed
+* [Menus, dialogs and defaults are the loop's to redesign](2026-10-17-menus-dialogs-and-defaults-are-the-loop-s-to.md) - unconfirmed
+* [The Wine command-line crash is not seen on Windows](2026-10-29-the-wine-command-line-crash-is-not-seen-on.md) - unconfirmed
+* [The loop may add features and improve existing ones](2026-10-30-the-loop-may-add-features-and-improve-existing.md) - unconfirmed
+* [A release request first checks the loop's notes](2026-11-01-a-release-request-first-checks-the-loop-s-notes.md) - unconfirmed
+* [The user orders a release, the loop writes its commit](2026-11-03-the-user-orders-a-release-the-loop-writes-its.md) - unconfirmed
