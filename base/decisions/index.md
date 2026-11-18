@@ -44,6 +44,13 @@
 * [Bundle jxrlib in the Windows packages and the Flatpak](2026-10-31-bundle-jxrlib-in-the-windows-packages-and-the.md) - unconfirmed
 * [Security reports answered within about a week](2026-10-31-security-reports-answered-within-about-a-week.md) - unconfirmed
 * [An unset FLATPAK_UPDATES_TOKEN is not a failure](2026-11-02-an-unset-flatpak-updates-token-is-not-a-failure.md) - unconfirmed
+* [Ctrl+F searches the covers the main window shows while no book is open](2026-11-17-ctrl-f-searches-the-covers-the-main-window.md) - unconfirmed
+* [In the library, Ctrl+Enter opens a book as if it were opened directly](2026-11-17-in-the-library-ctrl-enter-opens-a-book-as-if-it.md) - unconfirmed
+* [Library covers are stored at the cover size times the screen scale](2026-11-17-library-covers-are-stored-at-the-cover-size.md) - unconfirmed
+* [The frame around thumbnails and library covers has a width the reader sets, 0 for none](2026-11-17-the-frame-around-thumbnails-and-library-covers.md) - unconfirmed
+* [The library's private cover store is WebP or AVIF](2026-11-17-the-library-s-private-cover-store-is-webp-or.md) - unconfirmed
+* [The main window's shelf of covers has no heading row](2026-11-17-the-main-window-s-shelf-of-covers-has-no.md) - unconfirmed
+* [In fullscreen, the pointer and the Leave fullscreen button hide after a delay the reader sets, 0 for never](2026-11-18-in-fullscreen-the-pointer-and-the-leave.md) - unconfirmed
 
 ## How this installation works
 
@@ -66,3 +73,4 @@
 * [The loop may add features and improve existing ones](2026-10-30-the-loop-may-add-features-and-improve-existing.md) - unconfirmed
 * [A release request first checks the loop's notes](2026-11-01-a-release-request-first-checks-the-loop-s-notes.md) - unconfirmed
 * [The user orders a release, the loop writes its commit](2026-11-03-the-user-orders-a-release-the-loop-writes-its.md) - unconfirmed
+* [Optimising and refactoring is a standing order, paused after three fruitless looks in a row](2026-11-18-optimising-and-refactoring-is-a-standing-order.md) - unconfirmed
