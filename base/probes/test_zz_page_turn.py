@@ -7,7 +7,9 @@
 # the top of a cProfile of the whole run by cumulative time.
 # PROFILE=0 skips the profile (for timing alone). OPTS=a,b turns on
 # options first: smartbg, enhance (brightness 1.1), rot90, double,
-# thumbs (smart thumb bg), manual (manga mode). Delete afterwards.
+# thumbs (smart thumb bg), manual (manga mode), crop (crop borders, set
+# before the book opens; LOOK lines count border_box() per thread). Delete
+# afterwards.
 import cProfile
 import io
 import os
@@ -35,6 +37,9 @@ class PageTurn(MComixTest):
                           constants.THUMBNAIL_PATH):
             os.makedirs(directory, exist_ok=True)
         icons.load_icons()
+        if 'crop' in os.environ.get('OPTS', '').split(','):
+            from mcomix.preferences import prefs as early_prefs
+            early_prefs['crop borders'] = True
         window = main.MainWindow(open_path=BOOK)
         main.set_main_window(window)
         try:
@@ -66,6 +71,18 @@ class PageTurn(MComixTest):
             profile = cProfile.Profile()
             if profiling:
                 profile.enable()
+            import threading
+            from mcomix import image_tools as it_mod
+            looks = []
+            real_box = it_mod.border_box
+
+            def timed_box(pixbuf):
+                t0 = time.perf_counter()
+                box = real_box(pixbuf)
+                looks.append((threading.current_thread().name,
+                              (time.perf_counter() - t0) * 1000))
+                return box
+            it_mod.border_box = timed_box
             for _ in range(30):
                 start = time.perf_counter()
                 window.flip_page(1)
@@ -77,6 +94,12 @@ class PageTurn(MComixTest):
             print('TURN median %.1f ms, max %.1f ms over %d turns'
                   % (statistics.median(times) * 1000, max(times) * 1000,
                      len(times)))
+            by_thread = {}
+            for name, ms in looks:
+                by_thread.setdefault(name.split('-')[0], []).append(ms)
+            for name, values in by_thread.items():
+                print('LOOK', name, len(values), 'calls, over 1 ms:',
+                      sum(v > 1 for v in values), 'total %.1f ms' % sum(values))
             if profiling:
                 # pstats refuses a profiler that never ran, so with
                 # PROFILE=0 there is nothing to print.

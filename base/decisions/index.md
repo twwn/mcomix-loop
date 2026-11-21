@@ -51,6 +51,7 @@
 * [The library's private cover store is WebP or AVIF](2026-11-17-the-library-s-private-cover-store-is-webp-or.md) - unconfirmed
 * [The main window's shelf of covers has no heading row](2026-11-17-the-main-window-s-shelf-of-covers-has-no.md) - unconfirmed
 * [In fullscreen, the pointer and the Leave fullscreen button hide after a delay the reader sets, 0 for never](2026-11-18-in-fullscreen-the-pointer-and-the-leave.md) - unconfirmed
+* [How the mouse opens the book of a library cover](2026-11-19-how-the-mouse-opens-the-book-of-a-library-cover.md) - unconfirmed
 
 ## How this installation works
 
@@ -74,3 +75,5 @@
 * [A release request first checks the loop's notes](2026-11-01-a-release-request-first-checks-the-loop-s-notes.md) - unconfirmed
 * [The user orders a release, the loop writes its commit](2026-11-03-the-user-orders-a-release-the-loop-writes-its.md) - unconfirmed
 * [Optimising and refactoring is a standing order, paused after three fruitless looks in a row](2026-11-18-optimising-and-refactoring-is-a-standing-order.md) - unconfirmed
+* [Duplicated test code is consolidated in batches, and new tests use the shared helpers](2026-11-19-duplicated-test-code-is-consolidated-in-batches.md) - unconfirmed
+* [The test suite runs on 8 workers; its memory is lowered by making tests hold less](2026-11-21-the-test-suite-runs-on-8-workers-its-memory-is.md) - unconfirmed

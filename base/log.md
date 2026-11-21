@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-11-21
+* **Update**: published from an installation at 8741446d: 104 techniques, 72 rulings.
+
 ## 2026-11-18
 * **Update**: published from an installation at bafa4275: 100 techniques, 69 rulings.
 

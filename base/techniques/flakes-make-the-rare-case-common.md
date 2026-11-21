@@ -2,7 +2,7 @@
 type: Technique
 title: "Flakes: make the rare case common"
 tags: [testing]
-generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-11-16T16:25:00Z" }
+generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-11-21T00:30:00Z" }
 ---
 
 - **Make the rare case common before touching anything.** A probe file that subclasses the test class and defines 24 copies of it (`globals()['Probe%d' % i] = type('Probe%d' % i, (_Probe,), {})`, with the original test methods set to None on the base) run under `-n 8 --cov=mcomix --cov-report=` turns one failure in nine suites into several per run; coverage slows everything, which is what widens the window. Count failures over six runs on the old and the new code
@@ -18,3 +18,4 @@ generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-11-16T16:25:00Z" }
 ## A page slow to extract: the slow_extract plugin
 
 `STATE/probes/slow_extract.py` is a pytest plugin that delays `Extractor._extract_file` by 0.15 s per member (0.4 s timed the files out at 60 s). Run it as `PYTHONPATH=<STATE>/probes ... python3 -m pytest <files> -q -n 8 -p slow_extract` under the usual Xvfb line, one file per command so each stays inside T_PYTEST. It turns a CI runner's slow extraction into a certain failure: at 3f94aa2d the weekly gates (3.14) run failed test_enhance_dialog's histogram test ("1 != 0") because setUp waited for `get_number_of_pages() > 0`, which holds before the page is extracted; the plugin failed it every time. The same sweep over the 17 files that wait that way found test_skip_broken_pages' `_settled()` and a real bug, the library's idle display_covers after close (903ca843, 7a6375b8, 97a5507b). The wait a test wants before it reads the page is `imagehandler.page_is_available()`. Verified at 97a5507b: those three files pass under it, and the other 14 passed before any change.
+- **A flake that no amount of repetition brings back may be random input, not timing** (at 74246307). test_shelf searched for "b0" and the search reads the path, which holds mkdtemp()'s eight random characters from [a-z0-9_]: one run in 200 matched two more books. 32 runs alone and the 24-copy probe would need hundreds of runs to see it. When a failure reports a count or a value off by a fixed amount, ask what in the test is random (temporary names, hash order, time) and force it: here mkdtemp's prefix in test/__init__.py made to end in "b0" failed the old test every time. A search or filter a test types must not be able to occur in a temporary path: give it a character mkdtemp never uses, such as a dash.

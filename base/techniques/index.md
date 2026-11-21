@@ -8,6 +8,7 @@
 * [Comment-only commits, proven by AST](comment-only-commits-proven-by-ast.md)
 * [Counting redraws over a pump: late pages and resizes land there too](counting-redraws-over-a-pump-late-pages-and-resizes.md)
 * [Coverage: running it, and where it pays](coverage-running-it-and-where-it-pays.md)
+* [Crop borders: synthetic scans, and a random comparison with HEAD](crop-borders-synthetic-scans-and-a-random-comparison-with-head.md)
 * [DjVu documents in a test: c44, djvm, ddjvu](djvu-documents-in-a-test-c44-djvm-ddjvu.md)
 * [Flakes: make the rare case common](flakes-make-the-rare-case-common.md)
 * [Fuzzing the readers with Atheris](fuzzing-the-readers-with-atheris.md)
@@ -28,6 +29,7 @@
 * [Warnings: the suite's and GTK's](warnings-the-suite-s-and-gtk-s.md)
 * [Workflow changes: zizmor, commit pins, and what the runners lack](workflow-changes-zizmor-pins-and-what-the-runners-lack.md)
 * [Working in this repository](working-in-this-repository.md)
+* [Writing a test: read the helper table first; copies fail the suite](writing-a-test-read-the-helper-table-first-copies-fail.md)
 
 ## GTK and PyGObject
 
@@ -84,6 +86,7 @@
 * [Names and text from other systems: zip names, encodings, owners](names-and-text-from-other-systems-zip-names.md)
 * [Package channels: what each accepts, and which credential it needs](package-channels-what-each-accepts-and-which-credential.md)
 * [Patching a dependency's version](patching-a-dependency-s-version.md)
+* [Refactor and optimisation looks: what was searched, and how](refactor-and-optimisation-looks-what-was-searched-and-how.md)
 * [Scaling quality: measuring moiré, and Pillow's pass order](scaling-quality-measuring-moire-and-pillow-s-pass-order.md)
 * [Sorts that leave ties to the listing order](sorts-that-leave-ties-to-the-listing-order.md)
 * [Start-up import time: -X importtime, and what is left](start-up-import-time-x-importtime-and-what-is-left.md)
@@ -117,3 +120,7 @@
 * [Plural forms](plural-forms.md)
 * [Translations: template, catalogues, merging](translations-template-catalogues-merging.md)
 * [Upstream SourceForge tickets: reading them](upstream-sourceforge-tickets-reading-them.md)
+
+## Other
+
+* [Writing program code: read the Writing code section first; what the refactors removed](writing-program-code-read-the-writing-code-section-first.md)
