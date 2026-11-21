@@ -220,9 +220,12 @@ check_rm() {   # $@: the tokens after 'rm'
         esac
         [ "$recursive" -eq 1 ] || continue
         case "$tok" in
-            "$SCRATCH"/?*|"$EXPORT_DIR"/export-?*) ;;
+            ..|../*|*/..|*/../*)
+                deny "recursive rm of a path with '..' in it: name the directory itself." ;;
+            # What failed tests and probes leave behind; the loop empties it at the end of an iteration.
+            "$SCRATCH"/?*|"$EXPORT_DIR"/export-?*|"$REPO"/test/tmp/?*) ;;
             "$REPO"|"$REPO"/*|'~'|'~/'*|'$HOME'|'$HOME/'*|"$HOME"|"$HOME"/*|.|./|/*)
-                deny "recursive rm only under $SCRATCH or of an export; a worktree is removed with 'git worktree remove <path>'." ;;
+                deny "recursive rm only under $SCRATCH, of an export, or of what is in $REPO/test/tmp; a worktree is removed with 'git worktree remove <path>'." ;;
         esac
     done
     return 0

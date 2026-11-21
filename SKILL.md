@@ -123,7 +123,11 @@ $ARGUMENTS
 Every iteration ends the same way, whatever it did, except a wakeup that only
 waits for a usage window (see "The 5-hour window").
 
-1. Rewrite `LOOP_NOTES` (sections below). Add to `LOOP_TECHNIQUES` whatever
+1. Once no test or probe is running, empty `REPO/test/tmp/` of what failed
+   tests and early-exiting probes left there (`rm -rf <REPO>/test/tmp/*`,
+   the one recursive rm the guard allows in `REPO`); a folder still needed
+   to inspect a failure stays and is named in `LOOP_NOTES`. Rewrite
+   `LOOP_NOTES` (sections below). Add to `LOOP_TECHNIQUES` whatever
    proved itself and to `REJECTED` whatever was examined and left alone (if
    not done as it happened). Fold in `SCRATCH/iteration.txt` and delete it.
 2. Write the report (see Reporting). The turn's final message is the report.
@@ -604,6 +608,13 @@ script's own folder first on `sys.path`, not the working directory, so
 MComix the user installed. A probe under `STATE` runs with
 `PYTHONPATH=<REPO>`, or as a test module copied under `test/`; only
 `python3 -m` and `-c` start from the working directory.
+
+**Code and tests follow `docs/development.md`.** Before writing a test,
+Read its "Writing tests" section; before changing `mcomix/`, its "Writing
+code" section. A subagent that writes either is told to Read the section
+first. `test/test_copies.py` fails the suite on two near-identical function
+bodies, so a test reuses the shared helpers that section names instead of
+copying one.
 
 **A bug fix has a regression test you watched fail.** Write the test, copy
 the fixed file aside, `git checkout HEAD -- <file>`, confirm the test fails,
