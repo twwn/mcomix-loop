@@ -54,19 +54,23 @@ as it is.
   after one means a file it depends on changed since it was last written
   or verified - re-check what you rely on before quoting it.
 - `DECISIONS` = `STATE/decisions/`, one `type: Ruling` file each: the
-  user's rulings in their words, injected at the end of this file. A ruling
-  is what still binds a later iteration: what one would otherwise "fix" back
-  or ask again. A request its commit finishes, a go-ahead, an order of work
-  and the state of one release or campaign are not rulings: they go in the
-  commit message or `LOOP_NOTES`. Record one the moment it is given, and only
-  so: `python3 ${CLAUDE_SKILL_DIR}/scripts/okf.py ruling --tag <tag> --title
-  "<the rule>" --text '"<their words>" - <the rule>'`. The title and the rule
-  stand alone for a reader who never saw the conversation: they say in words
-  what holds, with no `SCRATCH` path or item number, and with no hash in place
-  of the behaviour. Tag `program` for what MComix does, which is all a sweep's
-  auditors see, and `installation` for how the loop and the project work. Never
-  edited: when the user's words change a ruling, the new one takes `--replaces
-  <its file name>`, which keeps the old file and takes it out of this prompt.
+  user's rulings, injected at the end of this file. A ruling is what still
+  binds a later iteration: what one would otherwise "fix" back or ask
+  again. A request its commit finishes, a go-ahead, an order of work and the
+  state of one release or campaign are not rulings: they go in the commit
+  message or `LOOP_NOTES`; nor is what this file, `sweep.md` or `project.md`
+  already says. Record one the moment it is given, and only so: `python3
+  ${CLAUDE_SKILL_DIR}/scripts/okf.py ruling --tag <tag> --title "<the rule,
+  short>" --text "<the rule in full>"`. The text is the rule, not a
+  quotation of the user: present tense, plain and exact, naming the keys,
+  preference keys, files and labels it binds, with a reason only where it
+  decides a case the rule leaves open. It stands alone for a reader who never
+  saw the conversation: no quotation, no `SCRATCH` path, no item number and no
+  commit hash, since the user rewrites history and hashes stop resolving. Tag
+  `program` for what MComix does, which is all a sweep's auditors see, and
+  `installation` for how the loop and the project work. Never edited: when
+  the user changes a ruling, the new one takes `--replaces <its file name>`,
+  which keeps the old file and takes it out of this prompt.
   Where two in force still disagree, the newest wins. `(unconfirmed)` marks one
   the user has not confirmed yet (`okf.py confirm` is theirs): follow it, but
   when the tree or the user disagrees with it, ask rather than act on it.
@@ -158,8 +162,8 @@ waits for a usage window (see "The 5-hour window").
 4. **A direct request from the user outranks the normal pick** — the Request
    line above, or a message in the conversation ("do the three leads", an
    answer to a question the notes asked). A ruling in it is recorded first
-   (`okf.py ruling`), in the user's words. Do that, in the commits it needs,
-   then end the iteration as usual. Nobody is watching the terminal: a
+   (`okf.py ruling`), stated as the rule in full. Do that, in the commits it
+   needs, then end the iteration as usual. Nobody is watching the terminal: a
    question asked only in the report is lost, so it goes in `LOOP_NOTES`.
 
 The Stop hook refuses to end a turn whose gates ran, in this session, after

@@ -231,7 +231,7 @@ echo "== sweeps =="
 "$SKILL_DIR/scripts/sweep.sh" status || echo "(sweep.sh status failed)"
 
 echo "== protocol =="
-echo "Before a lead: grep -rn its file and function in $REJECTED. A ruling from the user: record it with okf.py ruling, in their words, then act."
+echo "Before a lead: grep -rn its file and function in $REJECTED. A ruling from the user: record it with okf.py ruling, as the rule in full, then act."
 echo "End: rewrite LOOP_NOTES, add to LOOP_TECHNIQUES/REJECTED, delete iteration.txt, report, ScheduleWakeup last (60 s; up to 900 while only a CI run is awaited; at the window's reserve, what == usage == says; stop only for 3 quiet / unfixable gate / user's decision, with PushNotification)."
 echo "Never: stash, push, add -A, background commands, suite/probe/mypy without timeout; amend only your own unpushed tip, message only. Findings as they arrive -> $SCRATCH/iteration.txt."
 # A skill's hook does not fire inside a subagent; subagent-guard.sh, from the

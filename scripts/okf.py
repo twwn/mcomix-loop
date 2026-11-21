@@ -405,7 +405,7 @@ def cmd_ruling(state, args):
     ap = argparse.ArgumentParser(prog='okf.py ruling')
     ap.add_argument('--tag', required=True, choices=[t for t, _ in RULING_TAGS])
     ap.add_argument('--title', required=True)
-    ap.add_argument('--text', required=True, help='the user\'s words in quotes, then what they mean')
+    ap.add_argument('--text', required=True, help='the rule in full, standing alone: no quotation, scratch path or commit hash')
     ap.add_argument('--by', default=LOOP_ACTOR)
     ap.add_argument('--replaces', nargs='+', default=[], metavar='FILE',
                     help='the file name of each ruling this one changes')
