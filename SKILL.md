@@ -248,6 +248,20 @@ cuts off may have no call left to say so. Commands run in `REPO`; never `cd` awa
 from it (a `cd` outside the project directory is reset anyway), and name
 anything under `STATE` by its absolute path.
 
+**Handing work to a subagent.** The loop runs at high effort (`effort`
+above). Besides a sweep's auditors (`sweep.md` sets them), the re-check of a
+claim (step 4) and a campaign's units, a subagent gets only work whose
+result a command checks and whose instructions fit in a paragraph: translation tables for new msgids, a failed CI log read into its
+failing tests and their first traceback lines, the `ChangeLog.md` audit of
+the commits since a tag, mutmut runs and their survivors, an `Explore`
+search. Give it `effort: medium` (`low` for a search), its files, the exact
+command that accepts its result, and what it must not touch; `effort: xhigh`
+only for a root cause across layers or a design review, the only work xhigh
+has paid off for here. What MComix does, program code for user-visible
+behaviour, commits, `LOOP_NOTES`, rulings and GitHub writes stay in the main
+thread. A subagent starts cold and reads again what the main thread already
+holds, so a task of under about ten tool calls is cheaper done inline.
+
 **The 5-hour window.** The plan allows so much use per five hours, counted
 for the whole account, so the user's own sessions draw on it too. When it is
 used up, every request is refused until it resets: the turn is cut off
