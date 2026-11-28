@@ -58,7 +58,8 @@ usage() {
         AT_RESERVE=1
         echo "AT THE RESERVE (WINDOW_RESERVE $WINDOW_RESERVE%): start no lead, no sweep and no subagent. Finish or put aside what is in hand, end the iteration, and wake at the reset: ScheduleWakeup delaySeconds $(window_wake), noop true (SKILL.md, \"The 5-hour window\")."
     else
-        echo "Room: $((100 - WINDOW_RESERVE - W_PCT))% before the reserve (WINDOW_RESERVE $WINDOW_RESERVE%). Check again before each further lead: $SKILL_DIR/scripts/state.sh usage"
+        # Both numbers: what Claude Code shows the user as left is the first.
+        echo "Room: $((100 - W_PCT))% left, $((100 - WINDOW_RESERVE - W_PCT))% of it before the reserve (WINDOW_RESERVE $WINDOW_RESERVE%), which is what new work may take. Check again before each further lead: $SKILL_DIR/scripts/state.sh usage"
     fi
 }
 AT_RESERVE=""
