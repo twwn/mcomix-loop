@@ -568,6 +568,24 @@ re_nowayland='GDK_BACKEND=x11|(^|[[:space:]])-u[[:space:]]*WAYLAND_DISPLAY|--uns
 # What a Python run imports that opens dialogs and windows: mcomix, or the test
 # package that builds on it.
 re_imports="(^|[^A-Za-z0-9_.])(import|from)[[:space:]]+(mcomix|test)([.[:space:],;\"']|\$)|(import_module|__import__)\\([\"'](mcomix|test)"
+# The regex finds the words anywhere in the command or the script it runs;
+# python-imports.py, run only then, tells the import a Python run makes from
+# the same words as data (a grep pattern, a test file a heredoc writes, a
+# replacement's search text). Its answer for the command is kept for the
+# command's other segments; anything but its "no" counts as an import.
+py_imports_code="" py_imports_script=""
+imports_mcomix() {   # code (what a run takes on -c or stdin) | script (one the command writes first) | file <script>
+    if [ "$1" = file ]; then
+        python3 -S "$SKILL_DIR/scripts/python-imports.py" file "$2" >/dev/null 2>&1
+        [ $? -ne 1 ]; return
+    fi
+    local v=py_imports_$1
+    if [ -z "${!v}" ]; then
+        printf '%s' "$raw_cmd" | python3 -S "$SKILL_DIR/scripts/python-imports.py" "$1" >/dev/null 2>&1
+        if [ $? -eq 1 ]; then printf -v "$v" no; else printf -v "$v" yes; fi
+    fi
+    [ "${!v}" = yes ]
+}
 for seg in "${segs[@]}"; do
     # Words as the shell passes them on, quotes removed: `bash -c 'git push'`
     # runs git, and `git add '*'` stages everything.
@@ -681,7 +699,7 @@ for seg in "${segs[@]}"; do
                 esac
             done
             if [ "$gui" -eq 0 ] && [ "$code" -eq 1 ]; then
-                has "$raw_cmd" "$re_imports" && gui=1
+                has "$raw_cmd" "$re_imports" && imports_mcomix code && gui=1
             fi
             if [ "$gui" -eq 0 ] && [ -n "$script" ]; then
                 case "$script" in
@@ -690,8 +708,8 @@ for seg in "${segs[@]}"; do
                     *) script=${cdir:-${cwd:-$REPO}}/$script ;;
                 esac
                 # A script this same command writes first is read from the command.
-                if [ -f "$script" ]; then grep -qE "$re_imports" "$script" 2>/dev/null && gui=1
-                else has "$raw_cmd" "$re_imports" && gui=1; fi
+                if [ -f "$script" ]; then grep -qE "$re_imports" "$script" 2>/dev/null && imports_mcomix file "$script" && gui=1
+                else has "$raw_cmd" "$re_imports" && imports_mcomix script && gui=1; fi
             fi
             if [ "$gui" -eq 1 ] && ! { [ "$no_wayland" -eq 1 ] && { [ "$on_xvfb" -eq 1 ] || [ "$no_display" -eq 1 ]; }; }; then
                 deny "a Python run that imports mcomix (the suite, a probe, a script over test/files) runs under 'env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -d -s \"-screen 0 1280x1024x24\"', even when it builds no window: an encrypted archive asks for its password in a dialog of its own, and on a Wayland desktop GTK opens on the session's compositor unless told otherwise. A sweep auditor's plain python3 once put five such dialogs on the user's screen."

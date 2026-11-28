@@ -18,57 +18,17 @@ some other way than a heredoc.
 """
 import os
 import re
-import shlex
 import subprocess
 import sys
 
+from shellwords import simple_commands, split_heredocs
+
 UNREADABLE = 3
-HEREDOC = re.compile(r"<<(-?)\s*(['\"]?)([A-Za-z_]\w*)\2")
-SEPARATORS = {';', '&', '&&', '|', '||', '|&', ';;', '(', ')', '\n'}
 GIT_OPTS_WITH_VALUE = {'-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path', '--super-prefix'}
 
 
 class Unreadable(Exception):
     pass
-
-
-def split_heredocs(raw):
-    """(the command with every heredoc body taken out, the bodies in order)."""
-    lines, code, bodies, i = raw.split('\n'), [], [], 0
-    while i < len(lines):
-        code.append(lines[i])
-        ops = list(HEREDOC.finditer(lines[i]))
-        i += 1
-        for m in ops:
-            body = []
-            while i < len(lines):
-                line = lines[i]
-                i += 1
-                if (line.lstrip('\t') if m.group(1) else line) == m.group(3):
-                    break
-                body.append(line)
-            bodies.append('\n'.join(body) + '\n')
-    return '\n'.join(code), bodies
-
-
-def simple_commands(code, bodies):
-    """[(tokens, its heredoc or None)], split at every separator; newlines outside quotes separate too."""
-    lex = shlex.shlex(code, posix=True, punctuation_chars='();<>|&\n')
-    lex.whitespace = ' \t\r'
-    lex.whitespace_split = True
-    out, cur, doc, n = [], [], None, 0
-    for t in lex:
-        if t in SEPARATORS:
-            out.append((cur, doc))
-            cur, doc = [], None
-        elif t in ('<<', '<<-') or (t.startswith('<<') and set(t) <= set('<-')):
-            doc = bodies[n] if n < len(bodies) else None
-            n += 1
-            cur.append(t)
-        else:
-            cur.append(t)
-    out.append((cur, doc))
-    return out
 
 
 def subject(message):
