@@ -528,8 +528,10 @@ same command. A commit whose message it cannot read (a command
 substitution, a variable set outside the command, a file written some
 other way) is refused, since a commit not noted could never be amended:
 write the message file first, then `git commit -F /absolute/path` in a
-command of its own. Its own newest commit (parent and subject noted there),
-while nothing is on top of it and no remote branch contains it:
+command of its own. One `git commit` per Bash call: a second commit's parent
+does not exist yet when the guard notes it, so the guard refuses it. Its own
+newest commit (parent and subject noted there), while nothing is on top of it
+and no remote branch contains it:
 `git commit --amend --only -F <file>` — message only, the tree stays as it
 is; the guard allows nothing else under `--amend`. Any other commit:
 `git notes append -F <file> <commit>`, which leaves the commit alone;

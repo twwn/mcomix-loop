@@ -174,6 +174,7 @@ A technique names its sources as `repo:<path>`, a file in the MComix checkout.
 The guard notes the parent and subject of each commit the loop makes, in `state/commits.log`, before the commit runs.
 That is how the loop tells its own commits from yours.
 A commit whose message the guard cannot read in advance is refused.
+So is a second commit in the same command, whose parent does not exist yet.
 
 A wrong message on a commit the loop cannot amend becomes a note.
 `git log` shows notes; GitHub does not.

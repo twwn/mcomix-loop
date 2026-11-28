@@ -278,6 +278,11 @@ check_git() {   # $@: the tokens after 'git'; $flat is in scope
         push)
             deny "git push: what leaves this machine is the user's decision." ;;
         commit)
+            # Noted below by its parent, which a second commit in the same
+            # command does not have yet: it would be noted as the first again.
+            commits=$((commits + 1))
+            [ "$commits" -eq 1 ] \
+                || deny "one git commit per Bash call: the guard notes each commit's parent and subject before the command runs, and a second commit's parent does not exist yet, so the first would be noted twice and the second never, and could not be amended. Make each commit in a call of its own."
             if [[ "$args" == *" --amend "* ]]; then
                 target=$HERE
                 [ -n "${git_dir:-}" ] && target=$git_dir
@@ -312,10 +317,7 @@ check_git() {   # $@: the tokens after 'git'; $flat is in scope
             fi
             csubject=$(printf '%s' "$raw_cmd" | python3 -S "$SKILL_DIR/scripts/commit-subject.py" "${cwd:-$REPO}")
             [ $? -eq 3 ] && deny "the guard cannot read this commit's message before the command runs (a command substitution, a variable set outside this command, or a file this command writes other than by heredoc), so it cannot note the commit as the loop's, and a wrong message could never be amended. Write the message file first, then commit with 'git commit -F /absolute/path' in a command of its own."
-            if [ -n "$cparent" ] && [ -n "$csubject" ]; then
-                mkdir -p "$(dirname "$COMMITS")"
-                printf '%s\t%s\n' "$cparent" "$csubject" >> "$COMMITS"
-            fi
+            [ -n "$cparent" ] && [ -n "$csubject" ] && noted=$cparent$'\t'$csubject
             ;;
         add)
             for tok in "$@"; do
@@ -551,6 +553,10 @@ check_subagent() {   # $1: one segment of a subagent's command
     return 0
 }
 
+# The commit check_git lets through, written to commits.log once every
+# segment has passed, so that a command refused later leaves no note.
+commits=0 noted=""
+
 # Split on command separators and substitutions; inspect every segment.
 nl=$'\n'
 split=${flat//&&/$nl}; split=${split//||/$nl}; split=${split//;/$nl}; split=${split//|/$nl}
@@ -727,4 +733,8 @@ for seg in "${segs[@]}"; do
         esac
     done
 done
+if [ -n "$noted" ]; then
+    mkdir -p "$(dirname "$COMMITS")"
+    printf '%s\n' "$noted" >> "$COMMITS"
+fi
 exit 0
