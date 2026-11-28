@@ -651,6 +651,17 @@ class each group reads, how many sibling methods it calls — and put that table
 in the commit message; a group that reaches back for most of the class is not
 a separable one, however many lines it has.
 
+**A refactor starts from tests that bite.** Before refactoring a module,
+mutate what the refactor touches and first commit a test for each mutant
+that survives: mutmut where the tests involved run without GTK, by hand
+otherwise (the technique "Refactor and optimisation looks" has how, and why
+a kill through a GTK test proves nothing). A survivor that changes no
+behaviour goes to `REJECTED`. A look for something to refactor goes in this
+order: security lint, test gaps, duplication and dead code, complexity. A
+tool's report is kept under `SCRATCH` as the baseline for its next run, which
+triages only what that one did not report: the rest was triaged then, and
+is in `REJECTED` or `git log`.
+
 **SQL is proven by its plan.** `EXPLAIN QUERY PLAN` on a table that grows with
 the library must not say `SCAN`; assert the plan in the test rather than a
 duration, and measure at tens of thousands of books.
