@@ -52,6 +52,29 @@
 * [The main window's shelf of covers has no heading row](2026-11-17-the-main-window-s-shelf-of-covers-has-no.md) - unconfirmed
 * [In fullscreen, the pointer and the Leave fullscreen button hide after a delay the reader sets, 0 for never](2026-11-18-in-fullscreen-the-pointer-and-the-leave.md) - unconfirmed
 * [How the mouse opens the book of a library cover](2026-11-19-how-the-mouse-opens-the-book-of-a-library-cover.md) - unconfirmed
+* [Saving an archive can store its PNG pages as lossless WebP](2026-11-23-saving-an-archive-can-store-its-png-pages-as-2.md) - unconfirmed
+* [Saving an archive can store its PNG pages as lossless WebP](2026-11-23-saving-an-archive-can-store-its-png-pages-as.md) - unconfirmed, replaced
+* [The library converts the PNG pages of selected books to lossless WebP](2026-11-24-the-library-converts-the-png-pages-of-selected-2.md) - unconfirmed
+* [The library converts the PNG pages of selected books to lossless WebP](2026-11-24-the-library-converts-the-png-pages-of-selected.md) - unconfirmed, replaced
+* [The library's WebP command is built for large libraries](2026-11-24-the-library-s-webp-command-is-built-for-large.md) - unconfirmed
+* [The main window offers storing the open book's PNG pages as WebP only where it applies](2026-11-24-the-main-window-offers-storing-the-open-book-s.md) - unconfirmed
+* [Storing PNG pages as WebP leaves out a file that cannot be read](2026-11-26-storing-png-pages-as-webp-leaves-out-a-file.md) - unconfirmed, replaced
+* [The lossless page conversions take GIF and JPEG pages as well as PNG](2026-11-27-the-lossless-page-conversions-take-gif-and-jpeg.md) - unconfirmed
+* [A book with a damaged file is left alone by the commands that rewrite books](2026-11-28-a-book-with-a-damaged-file-is-left-alone-by-the.md) - unconfirmed, replaced
+* [A RAR page libunrar cannot read is read with an outside unrar or 7z](2026-11-28-a-rar-page-libunrar-cannot-read-is-read-with-an.md) - unconfirmed
+* [A shrink run short of room offers to delete the originals](2026-11-28-a-shrink-run-short-of-room-offers-to-delete-the.md) - unconfirmed
+* [Archives MComix writes may be repacked as size-optimised ZIP](2026-11-28-archives-mcomix-writes-may-be-repacked-as-size.md) - unconfirmed
+* [Books with damaged files are left alone unless the reader asks](2026-11-28-books-with-damaged-files-are-left-alone-unless.md) - unconfirmed
+* [Duplicate search results can be put into a Duplicates collection](2026-11-28-duplicate-search-results-can-be-put-into-a.md) - unconfirmed
+* [Folder books are not added to the library](2026-11-28-folder-books-are-not-added-to-the-library.md) - unconfirmed
+* [Old library rows of books with no pictures stay](2026-11-28-old-library-rows-of-books-with-no-pictures-stay.md) - unconfirmed
+* [One preference chooses the format an edited archive is saved in](2026-11-28-one-preference-chooses-the-format-an-edited.md) - unconfirmed
+* [Shrinking books with oversized pages](2026-11-28-shrinking-books-with-oversized-pages.md) - unconfirmed
+* [The page context menu holds its page actions in a Page submenu](2026-11-28-the-page-context-menu-holds-its-page-actions-in.md) - unconfirmed
+* [The page context menu keeps its book entries at the top level](2026-11-28-the-page-context-menu-keeps-its-book-entries-at.md) - unconfirmed, replaced
+* [The shrink ticks books by the share of the book they save](2026-11-28-the-shrink-ticks-books-by-the-share-of-the-book.md) - unconfirmed
+* [The space-saving commands chain through ticks in their confirmations](2026-11-28-the-space-saving-commands-chain-through-ticks.md) - unconfirmed
+* [Videos in archives are not played](2026-11-28-videos-in-archives-are-not-played.md) - unconfirmed
 
 ## How this installation works
 
@@ -76,4 +99,7 @@
 * [The user orders a release, the loop writes its commit](2026-11-03-the-user-orders-a-release-the-loop-writes-its.md) - unconfirmed
 * [Optimising and refactoring is a standing order, paused after three fruitless looks in a row](2026-11-18-optimising-and-refactoring-is-a-standing-order.md) - unconfirmed
 * [Duplicated test code is consolidated in batches, and new tests use the shared helpers](2026-11-19-duplicated-test-code-is-consolidated-in-batches.md) - unconfirmed
+* [An iteration goes on while work worth doing remains, refactor looks above all](2026-11-21-an-iteration-goes-on-while-work-worth-doing.md) - unconfirmed
+* [An iteration works until its room runs out, refactor looks above all](2026-11-21-an-iteration-works-until-its-room-runs-out.md) - unconfirmed, replaced
 * [The test suite runs on 8 workers; its memory is lowered by making tests hold less](2026-11-21-the-test-suite-runs-on-8-workers-its-memory-is.md) - unconfirmed
+* [fuzz.yml runs on push only, with no weekly schedule](2026-11-27-fuzz-yml-runs-on-push-only-with-no-weekly.md) - unconfirmed
