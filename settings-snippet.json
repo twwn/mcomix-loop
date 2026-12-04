@@ -10,6 +10,7 @@
     "deny": [
       "Edit(~/.config/mcomix/**)",
       "Edit(~/.local/share/mcomix/**)",
+      "Edit(~/.cache/mcomix/**)",
       "Edit(~/.local/share/recently-used.xbel)"
     ]
   },
@@ -31,7 +32,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|Monitor|Write|Edit",
+        "matcher": "Bash|Monitor|Write|Edit|Read|Grep|Glob",
         "hooks": [
           {
             "type": "command",

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PreToolUse guard for the MComix loop (registered by SKILL.md for the session
-# that invoked /mcomix-loop; matcher "Bash|Monitor|Write|Edit").
+# that invoked /mcomix-loop; matcher "Bash|Monitor|Write|Edit|Read|Grep|Glob").
 #
 # Exit 2 blocks the tool call and shows the stderr line to Claude. Exit 0
 # leaves the call to the normal permission flow. Any other outcome (this
@@ -24,7 +24,7 @@ set -u
 set -f   # tokens are compared as typed: `git add *` must reach the rule as `*`, not as the files it globs to
 case "$0" in */*) . "${0%/*}/paths.sh" ;; *) . ./paths.sh ;; esac
 
-# This runs before every Bash, Monitor, Write and Edit call, so it starts as
+# This runs before every Bash, Monitor, Write, Edit, Read, Grep and Glob call, so it starts as
 # few processes as it can: one jq (or one python3) for the hook input, bash
 # itself for every pattern, and python3 again only for a commit.
 
@@ -33,18 +33,18 @@ has() { [[ "$1" =~ $2 ]]; }   # has <text> <extended regex>
 
 # The fields this guard reads, NUL-terminated: a command may hold newlines and tabs.
 if command -v jq >/dev/null 2>&1; then
-    fields() { jq -j '[.tool_name, .cwd, .tool_input.file_path, .tool_input.command, .tool_input.run_in_background, .session_id, .agent_id]
+    fields() { jq -j '[.tool_name, .cwd, .tool_input.file_path // .tool_input.path, .tool_input.command, .tool_input.run_in_background, .session_id, .agent_id, .tool_input.pattern]
                       | map((. // "" | tostring) + "\u0000") | add' 2>/dev/null; }
 else
     fields() { python3 -S -c 'import json, sys
 d = json.load(sys.stdin)
 t = d.get("tool_input") or {}
-v = [d.get("tool_name"), d.get("cwd"), t.get("file_path"), t.get("command"), t.get("run_in_background"), d.get("session_id"), d.get("agent_id")]
+v = [d.get("tool_name"), d.get("cwd"), t.get("file_path") or t.get("path"), t.get("command"), t.get("run_in_background"), d.get("session_id"), d.get("agent_id"), t.get("pattern")]
 sys.stdout.write("".join(("true" if x is True else "" if x in (None, False) else str(x)) + "\0" for x in v))' 2>/dev/null; }
 fi
 { IFS= read -r -d '' tool; IFS= read -r -d '' cwd; IFS= read -r -d '' path
   IFS= read -r -d '' cmd; IFS= read -r -d '' bg; IFS= read -r -d '' session
-  IFS= read -r -d '' agent; } < <(fields)
+  IFS= read -r -d '' agent; IFS= read -r -d '' pattern; } < <(fields)
 
 REPO=$(resolve_repo "${cwd:-}") \
     || deny "this session's working directory is not an MComix checkout (mcomix/, test/, mcomix/constants.py); the loop only runs from inside one. Start claude there. To work on the skill itself, start a session without /mcomix-loop."
@@ -65,8 +65,33 @@ case "$session" in
            || deny "cannot write $SESSIONS/$session, without which this session's subagents would run unguarded." ;;
 esac
 
+# The user's real MComix data, configuration and cache, its Flatpak's folders
+# and GTK's list of recent files: never read, listed, written or deleted, by
+# any route. The tests and probes that run MComix code reach them from Python,
+# where this guard cannot see; scripts/sealed.sh hides them from those runs.
+SEALED=$SKILL_DIR/scripts/sealed.sh
+real_dirs=("$HOME/.config/mcomix" "$HOME/.local/share/mcomix" "$HOME/.cache/mcomix"
+           "$HOME/.var/app/io.github.twwn.mcomix" "$HOME/.var/app/net.sourceforge.mcomix")
+for v in XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME; do
+    [ -n "${!v:-}" ] && real_dirs+=("${!v%/}/mcomix")
+done
+real_data() {   # real_data <path>: the path is in the user's real data
+    local d p=$1
+    case "$p" in '~/'*) p=$HOME/${p#'~/'} ;; esac
+    case "$p" in */recently-used.xbel) return 0 ;; esac
+    for d in "${real_dirs[@]}"; do
+        case "$p" in "$d"|"$d"/*) return 0 ;; esac
+    done
+    return 1
+}
+real_data_help="the user's real MComix data, configuration and cache are never read, listed, written or deleted, by any route. A probe builds on test/__init__.py:MComixTest and runs under $SEALED; what it should have touched, look for in a decoy folder under $SCRATCH."
+
 # ---------------------------------------------------------------- file tools
 case "$tool" in
+    Read|Grep|Glob)
+        real_data "$path" && deny "$path: $real_data_help"
+        [ "$tool" = Glob ] && real_data "$pattern" && deny "$pattern: $real_data_help"
+        exit 0 ;;
     Write|Edit)
         if [ -n "$agent" ]; then
             case "$path" in
@@ -88,11 +113,10 @@ case "$tool" in
             "$STATE"/*) ;;
             "$SKILL_DIR"/*|*/.claude/commands/mcomix-loop.md)
                 deny "the loop does not edit its own prompt or scripts; record the correction under 'Prompt corrections' in LOOP_NOTES." ;;
-            "$HOME"/.config/mcomix*|"$HOME"/.local/share/mcomix*|*/recently-used.xbel)
-                deny "real user data; every probe builds on test/__init__.py:MComixTest." ;;
             "$HOME"/.claude/projects/*/memory/*)
                 deny "Claude Code's auto memory is not this loop's memory: a ruling goes to $DECISIONS, a technique to $TECHNIQUES, a dead end to $REJECTED." ;;
         esac
+        real_data "$path" && deny "$path: $real_data_help"
         for f in ${FOREIGN[@]+"${FOREIGN[@]}"}; do
             case "$path" in "$f"|"$f"/*) deny "$f belongs to another session." ;; esac
         done
@@ -170,9 +194,12 @@ for f in ${FOREIGN[@]+"${FOREIGN[@]}"}; do
     case "$data" in *"$f"*) deny "$f belongs to another session." ;; esac
 done
 case "$data" in
-    *".config/mcomix"*|*".local/share/mcomix"*|*"recently-used.xbel"*)
-        deny "real user data path in the command; every probe builds on test/__init__.py:MComixTest." ;;
+    *".config/mcomix"*|*".local/share/mcomix"*|*".cache/mcomix"*|*"recently-used.xbel"*|*".var/app/io.github.twwn.mcomix"*|*".var/app/net.sourceforge.mcomix"*)
+        deny "real user data path in the command: $real_data_help" ;;
 esac
+for d in "${real_dirs[@]}"; do
+    case "$data" in *"$d"*) deny "real user data path in the command: $real_data_help" ;; esac
+done
 case " $flat" in
     *" sudo "*|*"|sudo "*|*";sudo "*|*"&&sudo "*) deny "no sudo." ;;
 esac
@@ -352,7 +379,12 @@ check_git() {   # $@: the tokens after 'git'; $flat is in scope
             has "$args" ' (-i|--interactive|--root) ' && deny "no interactive or root rebase."
             [[ "$flat" == *".claude/worktrees/campaign"* ]] || deny "git rebase only in the campaign worktree ($CAMPAIGN); nothing of the user's is rebased." ;;
         merge)
-            [[ "$args" == *" --squash "* ]] || deny "a campaign lands as one squashed commit: git merge --squash loop/<campaign>." ;;
+            if [[ "$args" == *" --ff-only "* ]]; then
+                check_ff "$@"
+            else
+                [[ "$args" == *" --squash "* ]] \
+                    || deny "git merge: a campaign lands as one squashed commit (git merge --squash loop/<campaign>), and BRANCH behind GitHub's branch is fast-forwarded to it (git merge --ff-only origin/<BRANCH>); nothing else is merged."
+            fi ;;
         branch)
             has "$args" ' (-m|-M|--move|-c|-C|--copy|-f|--force|-u|--set-upstream-to|--unset-upstream|--edit-description) ' \
                 && deny "git branch rename/force/upstream: branches other sessions may have are not touched."
@@ -425,6 +457,37 @@ check_git() {   # $@: the tokens after 'git'; $flat is in scope
                 esac
             done ;;
     esac
+    return 0
+}
+
+# The one merge besides a campaign's: BRANCH, in the checkout, fast-forwarded to
+# GitHub's branch of the same name as the last fetch left it, while the tree is
+# clean. A branch that has diverged from it is the user's to settle.
+check_ff() {   # $@: the tokens after 'merge'
+    local t ref="" branch target=${git_dir:-$HERE}
+    [ -z "$agent" ] || deny "git merge: BRANCH moves in the main thread only."
+    [ "$target" = "$REPO" ] || [ "$target" = "$REPO/" ] \
+        || deny "git merge --ff-only: only BRANCH, in $REPO, is fast-forwarded."
+    for t in "$@"; do
+        case "$t" in
+            --ff-only|-q|--quiet|-n|--no-stat|--stat|--no-edit) ;;
+            -*) deny "git merge --ff-only $t: the fast-forward takes no other option." ;;
+            [0-9]'>'*|'>'*) ;;
+            *) [ -z "$ref" ] || deny "git merge --ff-only: one ref, origin/<BRANCH>."; ref=$t ;;
+        esac
+    done
+    branch=$(git -C "$REPO" symbolic-ref --short -q HEAD 2>/dev/null) \
+        || deny "git merge --ff-only: HEAD is detached, so there is no BRANCH to fast-forward."
+    case "$ref" in
+        "origin/$branch"|"refs/remotes/origin/$branch") ;;
+        *) deny "git merge --ff-only $ref: BRANCH ($branch) is fast-forwarded only to GitHub's branch of its name, origin/$branch, fetched first as state.sh prints it." ;;
+    esac
+    [ -z "$(git -C "$REPO" status --porcelain 2>/dev/null)" ] \
+        || deny "git merge --ff-only: the tree is not clean, and what is in it is someone's work in progress. Leave BRANCH where it is; work in a loop/* worktree made from origin/$branch, and ask under Questions for the user."
+    git -C "$REPO" merge-base --is-ancestor "$ref" HEAD 2>/dev/null \
+        && deny "git merge --ff-only $ref: $branch already holds $ref; nothing to fast-forward."
+    git -C "$REPO" merge-base --is-ancestor HEAD "$ref" 2>/dev/null \
+        || deny "git merge --ff-only $ref: $branch has commits $ref lacks (diverged), or $ref is not fetched. A diverged branch is the user's to settle: commit nothing on it, work in a loop/* worktree made from $ref, and ask under Questions for the user."
     return 0
 }
 
@@ -568,7 +631,9 @@ has "${segs[0]}" '(^|[[:space:]])timeout[[:space:]].*[[:space:]](sh|bash|dash|zs
 # Wayland desktop GTK takes the session's compositor before Xvfb's DISPLAY), or
 # with neither display at all. A shell's -c run under xvfb-run lends its
 # segments the outer xvfb-run.
-outer_xvfb=0 outer_nowayland=0 cdir=""
+outer_xvfb=0 outer_nowayland=0 outer_sealed=0 cdir=""
+# The same for sealed.sh, which hides the user's real data from what it runs.
+re_sealed_c="(^|[[:space:]])${SEALED//./\\.}[[:space:]].*[[:space:]](sh|bash|dash|zsh)[[:space:]]+(-[a-z]*c)"
 re_shell_c='(^|[[:space:]])xvfb-run[[:space:]].*[[:space:]](sh|bash|dash|zsh)[[:space:]]+(-[a-z]*c)'
 re_nowayland='GDK_BACKEND=x11|(^|[[:space:]])-u[[:space:]]*WAYLAND_DISPLAY|--unset=WAYLAND_DISPLAY|(^|[[:space:]])WAYLAND_DISPLAY=([[:space:]]|$)'
 # What a Python run imports that opens dialogs and windows: mcomix, or the test
@@ -592,6 +657,7 @@ imports_mcomix() {   # code (what a run takes on -c or stdin) | script (one the 
     fi
     [ "${!v}" = yes ]
 }
+unsealed="this runs the code under test, and that goes through $SEALED, which hides the user's real MComix data, configuration and cache from it: tests the loop wrote and ran once replaced the user's bookmarks, from Python, where this guard cannot see. Prefix the command: '$SEALED env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -d -s \"-screen 0 1280x1024x24\" timeout -k 5 60 python3 ...'. Sealed: the suite, a probe, any script under $STATE, mutmut, MComix and Wine; gates.sh seals its own runs."
 for seg in "${segs[@]}"; do
     # Words as the shell passes them on, quotes removed: `bash -c 'git push'`
     # runs git, and `git add '*'` stages everything.
@@ -623,10 +689,12 @@ for seg in "${segs[@]}"; do
     # same word as an argument, a pattern or a file name runs nothing.
     needs_timeout=0; has_timeout=$outer_timeout; wrapper=""
     on_xvfb=$outer_xvfb no_wayland=$outer_nowayland no_display=0 pythonpath=0
+    sealed=$outer_sealed needs_seal=0 mask=0
     if has "$seg" "$re_shell_c"; then
         outer_xvfb=1
         has "$seg" "$re_nowayland" && outer_nowayland=1
     fi
+    has "$seg" "$re_sealed_c" && outer_sealed=1
     for ((i = 0; i < ${#toks[@]}; i++)); do
         t=${toks[i]//[\"\']/}
         case "$t" in
@@ -643,6 +711,8 @@ for seg in "${segs[@]}"; do
             timeout|*/timeout) wrapper=timeout; has_timeout=1; continue ;;
             xvfb-run|*/xvfb-run) wrapper=xvfb-run; needs_timeout=1; on_xvfb=1; continue ;;
             sh|bash|dash|zsh|*/sh|*/bash|*/dash|*/zsh) wrapper=shell; continue ;;
+            */sealed.sh) [ "$t" = "$SEALED" ] || [ "$t" -ef "$SEALED" ] && sealed=1; wrapper=sealed; continue ;;
+            taskset|*/taskset) wrapper=taskset; mask=1; continue ;;   # taskset [options] <mask or list> <command>
             -*)
                 if [ "$wrapper" = env ]; then
                     case "$t" in -u) u=${toks[i + 1]:-} ;; -u*) u=${t#-u} ;; --unset=*) u=${t#--unset=} ;; *) u="" ;; esac
@@ -654,6 +724,7 @@ for seg in "${segs[@]}"; do
                 [ -n "$wrapper" ] && continue ;;
             *)
                 if [ "$wrapper" = timeout ] && [[ "$t" =~ ^[0-9.]+[smhd]?$ ]]; then wrapper=other; continue; fi
+                if [ "$wrapper" = taskset ] && [ "$mask" -eq 1 ]; then mask=0; continue; fi
                 # The rest of -s "-screen 0 1280x1024x24 +extension GLX" where its
                 # quotes were kept, inside a shell's -c: not the command xvfb-run
                 # starts, which is never a number or in capitals.
@@ -695,9 +766,9 @@ for seg in "${segs[@]}"; do
                 a=${toks[j]//[\"\']/}
                 case "$a" in
                     -m) a=${toks[j + 1]:-}; a=${a//[\"\']/}; code=0
-                        case "$a" in pytest|pytest.*|mcomix|mcomix.*|test|test.*) gui=1 ;; esac; break ;;
+                        case "$a" in pytest|pytest.*|mcomix|mcomix.*|test|test.*) gui=1 ;; mutmut) needs_seal=1 ;; esac; break ;;
                     -m?*) a=${a#-m}; code=0
-                        case "$a" in pytest|pytest.*|mcomix|mcomix.*|test|test.*) gui=1 ;; esac; break ;;
+                        case "$a" in pytest|pytest.*|mcomix|mcomix.*|test|test.*) gui=1 ;; mutmut) needs_seal=1 ;; esac; break ;;
                     -c|-[A-Za-z]*c|-) break ;;
                     -W|-X) ((j++)) ;;
                     -*|[0-9]'<'*|[0-9]'>'*|'<'*|'>'*) ;;
@@ -707,22 +778,35 @@ for seg in "${segs[@]}"; do
             if [ "$gui" -eq 0 ] && [ "$code" -eq 1 ]; then
                 has "$raw_cmd" "$re_imports" && imports_mcomix code && gui=1
             fi
-            if [ "$gui" -eq 0 ] && [ -n "$script" ]; then
+            if [ -n "$script" ]; then
                 case "$script" in
                     /*) ;;
                     '~/'*) script=$HOME/${script#'~/'} ;;
                     *) script=${cdir:-${cwd:-$REPO}}/$script ;;
                 esac
+                # A probe, or a script the loop keeps beside its probes.
+                case "$script" in "$STATE"/*) needs_seal=1 ;; esac
+            fi
+            if [ "$gui" -eq 0 ] && [ -n "$script" ]; then
                 # A script this same command writes first is read from the command.
                 if [ -f "$script" ]; then grep -qE "$re_imports" "$script" 2>/dev/null && imports_mcomix file "$script" && gui=1
                 else has "$raw_cmd" "$re_imports" && imports_mcomix script && gui=1; fi
             fi
+            [ "$gui" -eq 1 ] && needs_seal=1
+            [ "$needs_seal" -eq 1 ] && [ "$sealed" -eq 0 ] && deny "$unsealed"
             if [ "$gui" -eq 1 ] && ! { [ "$no_wayland" -eq 1 ] && { [ "$on_xvfb" -eq 1 ] || [ "$no_display" -eq 1 ]; }; }; then
                 deny "a Python run that imports mcomix (the suite, a probe, a script over test/files) runs under 'env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -d -s \"-screen 0 1280x1024x24\"', even when it builds no window: an encrypted archive asks for its password in a dialog of its own, and on a Wayland desktop GTK opens on the session's compositor unless told otherwise. A sweep auditor's plain python3 once put five such dialogs on the user's screen."
             fi ;;
         wine|wine64|*/wine|*/wine64)
+            [ "$sealed" -eq 1 ] || deny "$unsealed"
             [ "$on_xvfb" -eq 1 ] || [ "$no_display" -eq 1 ] \
                 || deny "wine draws on the user's display: run it under 'xvfb-run -d' (the technique \"The test suite under Wine\")." ;;
+        mutmut|*/mutmut|"$STATE"/*.sh|"$STATE"/*.py)
+            [ "$sealed" -eq 1 ] || deny "$unsealed" ;;
+        mcomix|*/mcomix)
+            [ "$sealed" -eq 1 ] || deny "$unsealed"
+            { [ "$no_wayland" -eq 1 ] && { [ "$on_xvfb" -eq 1 ] || [ "$no_display" -eq 1 ]; }; } \
+                || deny "MComix runs under 'env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -d -s \"-screen 0 1280x1024x24\"', never on the user's screen." ;;
     esac
 
     for ((i = 0; i < ${#toks[@]}; i++)); do

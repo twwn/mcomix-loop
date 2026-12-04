@@ -3,11 +3,11 @@ name: mcomix-loop
 description: One iteration of the unattended MComix maintenance loop, in the MComix checkout claude was started in. Run only through `/loop /mcomix-loop`; never invoke it for another task.
 argument-hint: "[request for this iteration]"
 effort: high
-allowed-tools: Bash(git *) Bash(cat *) Bash(ls *) Bash(grep *) Bash(test *) Bash(mkdir *) Bash(cp *) Bash(mv *) Bash(diff *) Bash(env *) Bash(timeout *) Bash(xvfb-run *) Bash(python3 *) Bash(msgfmt *) Bash(msgmerge *) Bash(xgettext *) Bash(${CLAUDE_SKILL_DIR}/scripts/gates.sh *) Bash(${CLAUDE_SKILL_DIR}/scripts/state.sh *) Bash(${CLAUDE_SKILL_DIR}/scripts/sweep.sh *) Read Edit Write Glob Grep Agent WebFetch(domain:docs.python.org)
+allowed-tools: Bash(git *) Bash(cat *) Bash(ls *) Bash(grep *) Bash(test *) Bash(mkdir *) Bash(cp *) Bash(mv *) Bash(diff *) Bash(env *) Bash(timeout *) Bash(xvfb-run *) Bash(python3 *) Bash(msgfmt *) Bash(msgmerge *) Bash(xgettext *) Bash(${CLAUDE_SKILL_DIR}/scripts/gates.sh *) Bash(${CLAUDE_SKILL_DIR}/scripts/state.sh *) Bash(${CLAUDE_SKILL_DIR}/scripts/sweep.sh *) Bash(${CLAUDE_SKILL_DIR}/scripts/sealed.sh *) Read Edit Write Glob Grep Agent WebFetch(domain:docs.python.org)
 disallowed-tools: AskUserQuestion EnterPlanMode ExitPlanMode EnterWorktree ExitWorktree
 hooks:
   PreToolUse:
-    - matcher: "Bash|Monitor|Write|Edit"
+    - matcher: "Bash|Monitor|Write|Edit|Read|Grep|Glob"
       hooks:
         - type: command
           command: 'd=$HOME/.claude/skills/mcomix-loop; [ -d "$d/scripts" ] || d=$CLAUDE_PROJECT_DIR/.claude/skills/mcomix-loop; exec "$d/scripts/guard.sh"'
@@ -107,13 +107,13 @@ The first action of every iteration, before any other tool call, is
 `${CLAUDE_SKILL_DIR}/scripts/state.sh`. It prints the checkout and the
 branch it is on (`BRANCH`, whatever its name), the tree, the commits since
 the baseline `LOOP_NOTES` names (foreign unless the notes say otherwise),
-the issues and discussions on GitHub (see "Issues and the project"),
-worktrees and `loop/*` branches, `LOOP_NOTES` in full (MISSING means a fresh
-chain), the names of the `LOOP_TECHNIQUES` concepts (Read the one you
-need before writing a probe or benchmark), bundle problems if any, the sweep
-lenses due, and a
-protocol footer. It is not re-run after a compaction: `SCRATCH/iteration.txt`
-holds what this iteration has found since.
+`BRANCH` against GitHub's branch of the same name, the issues and
+discussions on GitHub (see "Issues and the project"), worktrees and
+`loop/*` branches, `LOOP_NOTES` in full (MISSING means a fresh chain), the
+names of the `LOOP_TECHNIQUES` concepts (Read the one you need before
+writing a probe or benchmark), bundle problems if any, the sweep lenses due,
+and a protocol footer. It is not re-run after a compaction:
+`SCRATCH/iteration.txt` holds what this iteration has found since.
 
 Request from the user for this iteration (empty on a scheduled wakeup):
 $ARGUMENTS
@@ -152,6 +152,10 @@ waits for a usage window (see "The 5-hour window").
      lead, and the count starts after it.
    - **A broken gate you can neither fix nor attribute**, recorded in
      `LOOP_NOTES` first.
+   - **The user's real data may have been touched** (see "Nothing may
+     touch the user's real data"): stop at once, change nothing there, and
+     name in the notification and under `Questions for the user` which files
+     and which commits.
    - **A decision that is the user's, with nothing else left to do**: a
      floor to raise, a feature to add or drop, a campaign to open — anything
      that changes what MComix is rather than how well it does it. While other
@@ -209,7 +213,16 @@ pushes that batch as far as it can.
    while iterations run. When a gate number disagrees, rule this out first:
    a foreign commit that adds tests raises the count without anything being
    wrong. A wrong change is fixed forward in a new commit, never by
-   rewriting one (see "Commits" for a wrong message).
+   rewriting one (see "Commits" for a wrong message). **`BRANCH` behind
+   GitHub's branch of the same name** (`state.sh` says BEHIND, or names a
+   commit this repository lacks) is fetched with the command `state.sh`
+   prints and, with a clean tree, fast-forwarded: `git merge --ff-only
+   origin/<BRANCH>`, the one merge besides a campaign's that the guard
+   allows. Committing on a stale `BRANCH` forks the history the user
+   pushed. Where it has diverged, or the tree is not clean, `BRANCH` is the
+   user's to settle: commit nothing on it, work in a `loop/*` worktree made
+   from `origin/<BRANCH>` (as "Campaigns" makes a stream's), and ask under
+   `Questions for the user`.
 
 4. **Verify the last iteration.** Run `gates.sh pytest` (cheap; catches
    flakes); the full `gates.sh` only if steps 2–3 found something or you are
@@ -309,9 +322,10 @@ to file and when is in "Issues and the project"; unset, the loop prepares
 the commands for the user.
 A refusal is not a puzzle to route around: do what the rule says. A refusal
 that names no rule (`hook error`, `blocking because onFailure is "block"`)
-is the guard itself failing, and every Bash, Write and Edit call is refused
-until the user repairs it: stop (`ScheduleWakeup` with `stop: true`, and a
-`PushNotification` quoting the error), since the notes cannot be written.
+is the guard itself failing, and every call it guards (Bash, Write, Edit,
+Read and the like) is refused until the user repairs it: stop
+(`ScheduleWakeup` with `stop: true`, and a `PushNotification` quoting the
+error), since the notes cannot be written.
 A hook in a skill's frontmatter does not fire inside a subagent. The hook
 `settings-snippet.json` adds to the user's settings does, and it runs the same
 guard for this session's subagents (`scripts/subagent-guard.sh`). Where
@@ -327,25 +341,48 @@ out, are not yours: in the worktree list from `state.sh` everything outside
 is not `loop/*` (`FOREIGN` in `STATE/config.sh` lists the ones the guard
 refuses outright; another one is a question for the user).
 
-**Nothing may touch the user's real data.** `mcomix/constants.py` resolves
-`CONFIG_DIR`, `DATA_DIR` and the paths derived from them at import time, so
-setting `HOME` and `XDG_*` is not enough — the constants have to be
-reassigned. `test/__init__.py:MComixTest` does it correctly; base every probe
-on it. It redirects `DATA_DIR` without creating it. Preference defaults that
-name the home directory — the file choosers' last browsed and last saved
+**Nothing may touch the user's real data.** Never read, list, write or
+delete anything in the real data, configuration or cache folder of MComix,
+in its Flatpak's folders or in `recently-used.xbel`, by any route: a
+command, a test, a probe, a subagent, a path built in Python. Reading is
+banned too: a damaged bookmarks file is renamed by being read. Getting this
+wrong has destroyed a preferences file, leaked files into the recent list,
+and replaced the user's bookmarks: tests the loop wrote, run by its own
+gates, put their four entries in place of the user's. Two layers hold it.
+
+**Everything that runs the code under test goes through
+`${CLAUDE_SKILL_DIR}/scripts/sealed.sh <command>`**, which hides those
+folders behind empty ones that vanish with the run (bubblewrap; it refuses
+to run without it). It holds whatever Python does, at any commit, old ones
+included. `gates.sh` seals its own runs; the guard refuses the suite, a probe,
+a script under `STATE`, mutmut, MComix and Wine without it, and a Read, Grep,
+Glob, Write or Edit of those folders. It cannot see what a shell script
+starts: run that sealed too.
+
+**And the code under test points away from them itself.**
+`mcomix/constants.py` resolves `CONFIG_DIR`, `DATA_DIR` and the paths derived
+from them at import time, so setting `HOME` and `XDG_*` is not enough — the
+constants have to be reassigned. `test/__init__.py:MComixTest` does it
+correctly; base every probe on it. It redirects `DATA_DIR` without creating
+it. A test class that changes bookmarks, preferences, keys, the library or
+last pages is based on `MComixTest` too, or repoints every path it can
+reach: the class that replaced the bookmarks built on a database test that
+repointed the library's paths and not the bookmarks'. Preference defaults
+that name the home directory — the file choosers' last browsed and last saved
 folders — are read at import time too, and `MComixTest` points them at its
 temporary home. `Gtk.RecentManager.get_default()` writes to
 `~/.local/share/recently-used.xbel`: patch it to return a
-`Gtk.RecentManager(filename=<temp>)`. Getting this wrong has destroyed a
-preferences file, leaked files into the recent list, and left bookmarks in the
-user's real bookmark store. The guard only sees paths named in a command; a
-probe that opens the real paths from Python is invisible to it.
+`Gtk.RecentManager(filename=<temp>)`. What a run would have touched shows in
+a decoy folder under `SCRATCH` (the technique "Probes" has an audit hook
+that names each test reaching one). If the real data may have been touched
+all the same, stop (see "Ending an iteration").
 
 **Nor may anything reach the user's desktop.** Everything that imports
-`mcomix` runs under the gate's `env -u WAYLAND_DISPLAY GDK_BACKEND=x11
-xvfb-run -d`, a script that builds no window too: an encrypted archive asks
-for its password in a dialog of its own, and a sweep auditor's plain
-`python3` over `test/files/archives` put five of them on the user's screen.
+`mcomix` runs, sealed, under the gate's `env -u WAYLAND_DISPLAY
+GDK_BACKEND=x11 xvfb-run -d`, a script that builds no window too: an
+encrypted archive asks for its password in a dialog of its own, and a sweep
+auditor's plain `python3` over `test/files/archives` put five of them on the
+user's screen.
 On a Wayland desktop `xvfb-run` alone is not enough, since GTK takes the
 session's compositor first. What must not connect to any display (an import
 timed) runs under `env -u DISPLAY -u WAYLAND_DISPLAY` instead. Wine draws on
@@ -462,7 +499,8 @@ names the directory); `deprecations` lists the `DeprecationWarning` names the
 last suite run reached. What it runs, for probes that need a variant:
 
 ```sh
-env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -d -s "-screen 0 1280x1024x24" \
+${CLAUDE_SKILL_DIR}/scripts/sealed.sh env -u WAYLAND_DISPLAY GDK_BACKEND=x11 \
+    xvfb-run -d -s "-screen 0 1280x1024x24" \
     timeout -k 5 60 python3 -m pytest test/ -q -n 8
 timeout -k 5 60  python3 -m flake8 --select=F mcomix/ test/   # must be silent
 timeout -k 5 120 python3 -m mypy mcomix                        # must report no issues
@@ -633,9 +671,12 @@ bodies, so a test reuses the shared helpers that section names instead of
 copying one.
 
 **A bug fix has a regression test you watched fail.** Write the test, copy
-the fixed file aside, `git checkout HEAD -- <file>`, confirm the test fails,
-copy it back, confirm it passes. **A test that fixes nothing is shown to
-bite**: break the code it covers, see it fail, restore the code.
+the fixed file aside into a new, empty folder under `SCRATCH`,
+`git checkout HEAD -- <file>`, confirm the test fails, copy it back by its
+name, confirm it passes, and read `git status --short` before staging: a
+`cp` of a reused folder's `*.py` once put older leftovers into the tree.
+**A test that fixes nothing is shown to bite**: break the code it covers, see
+it fail, restore the code.
 
 **A test of something asynchronous reads the synchronous effect first.** A
 signal handler runs inside the emission, but a worker thread's answer comes

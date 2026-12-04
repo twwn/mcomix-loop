@@ -97,6 +97,41 @@ else
     g log --oneline -20
 fi
 
+# BRANCH against GitHub's branch of the same name. refs/remotes/origin goes
+# stale when the user pushes from elsewhere (2026-12-02: main sat at an old
+# release while GitHub had moved on, and origin/main said nothing of it), and a
+# fetch over SSH may fail here, so the answer comes from GitHub's API and the
+# fetch goes over HTTPS. Behind with a clean tree, the loop fast-forwards
+# (SKILL.md, "Start of every iteration").
+upstream() {
+    local branch url slug sha head fetch n
+    commits() { n=$(g rev-list --count "$1"); [ "$n" = 1 ] && echo "1 commit" || echo "$n commits"; }
+    branch=$(g symbolic-ref --short -q HEAD) || { echo "detached HEAD: not compared"; return 0; }
+    url=$(g remote get-url origin) || { echo "no remote origin: not compared"; return 0; }
+    case "$url" in
+        *github.com[:/]*/*) slug=${url#*github.com[:/]}; slug=${slug%/}; slug=${slug%.git} ;;
+        *) echo "origin is not on GitHub: not compared"; return 0 ;;
+    esac
+    command -v gh >/dev/null 2>&1 || { echo "unavailable: no gh"; return 0; }
+    sha=$(timeout -k 1 10 gh api "repos/$slug/commits/$branch" --jq .sha 2>/dev/null)
+    [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "unavailable: GitHub did not answer for $slug $branch"; return 0; }
+    head=$(g rev-parse HEAD)
+    fetch="timeout -k 5 60 git fetch https://github.com/$slug.git +$branch:refs/remotes/origin/$branch"
+    if [ "$sha" = "$head" ]; then
+        echo "$branch is GitHub's $branch ($slug)"
+    elif ! g cat-file -e "$sha^{commit}"; then
+        echo "GitHub's $branch is at ${sha:0:8}, which this repository lacks: $branch is BEHIND it or has diverged. Fetch it, then look again: $fetch"
+    elif g merge-base --is-ancestor "$sha" HEAD; then
+        echo "$branch is $(commits "$sha..HEAD") ahead of GitHub's $branch (${sha:0:8}): not pushed yet"
+    elif g merge-base --is-ancestor HEAD "$sha"; then
+        echo "$branch is BEHIND GitHub's $branch by $(commits "HEAD..$sha") (${sha:0:8}): with a clean tree, fast-forward it, after the fetch if origin/$branch is not ${sha:0:8} yet: $fetch; git merge --ff-only origin/$branch"
+    else
+        echo "$branch has DIVERGED from GitHub's $branch (${sha:0:8}): commit nothing on it; work in a loop/* worktree made from origin/$branch (fetched: $fetch) and ask under Questions for the user."
+    fi
+}
+echo "== $(g symbolic-ref --short -q HEAD || echo HEAD) and GitHub =="
+( upstream ) || echo "unavailable: the section failed"
+
 # The issues, project items and discussions of ISSUES_REPO, in one GraphQL
 # request. Print only, never fatal: without gh, offline or logged out it says
 # "unavailable" and the script goes on. "Updated since" counts from the

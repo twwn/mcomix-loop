@@ -133,15 +133,15 @@ to the next, and the shell is zsh.
    script goes under `{PROBES}`, a throwaway one too, and none under `/tmp`: the
    main thread runs your command again from another tree, so it has to work from
    any checkout. Whatever imports `mcomix`, a script that only lists archives
-   too, runs under `env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -d`: an
-   encrypted archive asks for its password on the screen it finds, which is the
-   user's. Then try to prove yourself wrong: a probe that surprises you is
+   too, runs under `{SEALED} env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -d`:
+   the first hides the user's real MComix data from it, the rest the user's
+   screen, where an encrypted archive asks for its password. Then try to prove yourself wrong: a probe that surprises you is
    wrong until shown otherwise. What timing will not let you show (a race) may be
    reported by its chain of file:line, marked `unproven`; it ranks below what you
    showed.
    Everything runs in the foreground inside `timeout -k 5 <seconds>`. A subset of
    the suite, never all of it:
-   `env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -d -s "-screen 0 1280x1024x24" timeout -k 5 60 python3 -m pytest test/<file> -q -n 2`
+   `{SEALED} env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -d -s "-screen 0 1280x1024x24" timeout -k 5 60 python3 -m pytest test/<file> -q -n 2`
 4. **Stop** at five leads or {CALLS} tool calls, whichever comes first, and count
    them. Each call reads again all that came before it, so the late ones cost the
    most, and what an auditor spends the loop cannot spend on its leads. Calls that
@@ -201,8 +201,9 @@ to the next, and the shell is zsh.
    where, as a link or a ticket number. A wish of your own is taste, and taste is
    not a lead.
    Every script goes under `{PROBES}`, a throwaway one too, and none under
-   `/tmp`. Whatever imports `mcomix` runs under `env -u WAYLAND_DISPLAY
-   GDK_BACKEND=x11 xvfb-run -d`, or it opens on the user's screen. Everything
+   `/tmp`. Whatever imports `mcomix` runs under `{SEALED} env -u
+   WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -d`, or it reaches the user's real
+   data and screen. Everything
    runs in the foreground inside `timeout -k 5 <seconds>`.
 4. **Other programs**, where your lens reads them: their manuals, feature lists,
    release notes and trackers, with `WebSearch` and `WebFetch`. Never their source

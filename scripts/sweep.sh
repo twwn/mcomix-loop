@@ -252,8 +252,13 @@ brief() {   # brief <lens> <commit>
     text=${text//\{REPORT\}/"$SWEEP/$lens.md"}
     text=${text//\{LENS\}/"$lens"}
     text=${text//\{CALLS\}/"$SWEEP_CALLS"}
+    text=${text//\{SEALED\}/"$SKILL_DIR/scripts/sealed.sh"}
     rules=$(awk '/^\*\*Nothing may touch/ { on = 1 } /^## Handoff/ { on = 0 } on' "$SKILL_DIR/SKILL.md")
     evidence=$(section "## Evidence standards" "$SKILL_DIR/SKILL.md")
+    # The harness puts the skill's directory in for ${CLAUDE_SKILL_DIR} only in
+    # the prompt it renders; a brief is read from the file.
+    rules=${rules//'${CLAUDE_SKILL_DIR}'/"$SKILL_DIR"}
+    evidence=${evidence//'${CLAUDE_SKILL_DIR}'/"$SKILL_DIR"}
     facts=$(section "## Project facts" "$SKILL_DIR/reference.md")
     rulings=$($OKF rulings 2>/dev/null | awk '/^What MComix does/ { on = 1; next } /^[^-]/ { on = 0 } on')
     known=$(awk '/^## Questions for the user/ || /^## Leads worth/ { on = 1 } /^## What the last iteration/ || /^## Prompt corrections/ { on = 0 } on' "$NOTES" 2>/dev/null)

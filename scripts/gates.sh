@@ -30,6 +30,11 @@
 # killed from outside leaves its /tmp/xvfb-run.XXXXXX behind (20 there on
 # 2026-11-17), while one whose command returns 124 cleans up. A second,
 # longer timeout outside it catches an xvfb-run that never starts its command.
+#
+# Every pytest run goes through sealed.sh, which hides the user's real MComix
+# data, configuration and cache behind empty folders: a test that reached them
+# once replaced the user's bookmarks, at commits the gates may still be run
+# on (an export, a bisect). Without bwrap the suite does not run.
 
 set -u
 
@@ -115,8 +120,10 @@ if [ "$mode" = all ] || [ "$mode" = pytest ]; then
     # is as large as the screen lets it be. The timeout goes inside xvfb-run,
     # round the Python run, so that xvfb-run cleans up after a hang; the outer
     # one is the backstop (see the head of this file).
+    command -v bwrap >/dev/null 2>&1 \
+        || { echo "pytest: NOT RUN: bwrap (bubblewrap) is missing, and the suite runs only sealed off from the user's MComix data (scripts/sealed.sh)"; exit 1; }
     under_xvfb() {
-        env -u WAYLAND_DISPLAY GDK_BACKEND=x11 timeout -k 5 $((T_PYTEST + 30)) \
+        env -u WAYLAND_DISPLAY GDK_BACKEND=x11 timeout -k 5 $((T_PYTEST + 30)) "$SKILL_DIR/scripts/sealed.sh" \
             xvfb-run "$display" -s "-screen 0 1280x1024x24" timeout -k 5 "$T_PYTEST" "$@"
     }
     under_xvfb python3 -m pytest test/ -q -n "$WORKERS" > "$logs/pytest.txt" 2>&1

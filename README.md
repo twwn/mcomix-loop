@@ -24,13 +24,14 @@ The loop runs unattended.
 
 - **Commits** – to the checkout `claude` was started in, on whatever branch is checked out. Only after the test suite, flake8 and mypy pass.
 - **Never** – pushes, stashes, stages a file it did not name, or rewrites history.
+- **Fast-forwards** – the checked-out branch to GitHub's branch of the same name, when it is behind and the tree is clean (`git merge --ff-only`). Committing on a branch behind GitHub would fork the history you pushed. A branch that has diverged stays as it is, and the loop asks.
 - **One exception** – the message of its own newest commit, while no remote branch contains it. It uses `git commit --amend --only`, so the tree stays as it is. Any other wrong message gets a `git notes` note.
 - **Enforced** – a hook, `scripts/guard.sh`, refuses the forbidden commands. It acts only in the loop's session and, with the settings snippet merged, in that session's subagents. Your other Claude Code sessions in the same checkout are unaffected. If the hook itself fails (missing, crashed, timed out), it refuses every command, and the loop stops.
-- **Runs** – the test suite under `xvfb-run`, and probes it writes itself. Each in the foreground, inside `timeout`. The hook refuses a Python run that imports MComix, and Wine, outside Xvfb, so that no dialog reaches your screen.
+- **Runs** – the test suite under `xvfb-run`, and probes it writes itself. Each in the foreground, inside `timeout`, and sealed by `scripts/sealed.sh` (below). The hook refuses a Python run that imports MComix, and Wine, outside Xvfb, so that no dialog reaches your screen.
 - **Writes** – to two places only: the checkout, and `state/` in the skill's directory.
 - **Posts to GitHub** – only what `config.sh` names. With `ISSUES_REPO`: issues and comments in that repository, and it closes the ones its commits finished. With `ISSUES_PROJECT`: that project's items and fields. What it posts is public, under your account. Unset, it writes nothing to GitHub.
 - **Remembers** – in `state/`, an [Open Knowledge Format](https://github.com/GoogleCloudPlatform/open-knowledge-format) bundle: techniques, your rulings, what it examined and left alone, its notes, probes and gate logs. It records your rulings and never edits them.
-- **Keeps out of your MComix data** – `~/.config/mcomix` and `~/.local/share/mcomix`. The hook refuses both. With the settings snippet merged, Claude Code denies them too.
+- **Keeps out of your MComix data** – `~/.config/mcomix`, `~/.local/share/mcomix`, `~/.cache/mcomix`, the Flatpak's `~/.var/app/io.github.twwn.mcomix` and `recently-used.xbel`, under `XDG_*_HOME` where you set those. A test reaches them from Python, where no hook sees it: one the loop wrote once replaced the author's bookmarks. So everything that runs MComix code goes through `scripts/sealed.sh`, which hides these folders behind empty ones that vanish with the run, using bubblewrap. A folder that does not exist yet is hidden too, and bubblewrap leaves it behind as an empty directory. The hook refuses a run of the code under test without it, and any command, read or edit that names these folders. With the settings snippet merged, Claude Code denies edits there too.
 - **Uses `auto` permission mode** – a permission prompt would stall a loop nobody watches. Claude Code's classifier still reviews every command but one: closing an issue in your repository, which the settings snippet allows.
 - **May open a git worktree** – at `<checkout>/.claude/worktrees/campaign`, for a change too large for one commit. Only for a campaign you approved.
 - **May start subagents** – when no lead can be worked, up to five auditors, each in a worktree of its own under `<checkout>/.claude/worktrees/`. They change nothing in the checkout, commit nothing and post nothing, and the guard holds them to it. Each costs a subagent's tokens: on the author's plan 5 to 7% of the 5-hour window, so a five-lens sweep costs about what an hour of the loop does. A lens that keeps finding nothing is retired and runs less and less often. It needs the guard's hook in your settings. `SWEEP_EVERY=0` in `config.sh` turns sweeps off.
@@ -44,6 +45,7 @@ If that is more than you want an unattended process to do, do not install it.
 - Linux.
 - Claude Code 2.1.295 or later, with `/loop` and `ScheduleWakeup`, on a plan that offers `auto` mode. Older versions ignore the guard's `onFailure: block`, so a guard that fails lets the command through.
 - In the checkout's environment: `pytest` with `pytest-xdist`, `flake8`, `mypy`, `xvfb-run` (from Xvfb) and the gettext tools.
+- `bwrap` (bubblewrap), with unprivileged user namespaces allowed. Without it the gates do not run.
 - `jq`, optional. Without it, the hooks read their input with `python3`, which is slower to start.
 - Optional: a venv of the dependency floors at `state/scratch/floorsenv` (PyGObject 3.46, Pillow 10.1, as the CI's floors job installs them). Without it `gates.sh` reports `floors: SKIPPED`, and the technique "A test that passes here and fails in the CI" says how to build it.
 - Optional: the tools the techniques name, such as `vulture` and `zizmor`. Install them on the system. `auto` mode refuses to fetch a tool at run time (`uvx vulture`), so the loop asks for a missing one in its notes.
@@ -100,7 +102,7 @@ Then:
    - `attribution.commit` – the commit trailer. Empty, so the loop's commits carry none. Yours to change.
    - `worktree.baseRef: head` – keeps subagent worktrees off `origin/master`.
    - `statusLine` – shows the 5-hour and 7-day windows and the context, and keeps the windows in `state/scratch/usage` for the loop. The windows are your account's, so any session's status line serves. It does nothing if the skill is not installed. To keep a status line of your own, pass its input on: `input=$(cat); printf '%s' "$input" | ~/.claude/skills/mcomix-loop/scripts/statusline.sh --quiet`.
-   - `hooks.PreToolUse` – the guard for the loop's subagents. A skill's own hooks do not fire inside a subagent, so without this one they run unguarded, and `state.sh` says so. It runs on every Bash, Monitor, Write and Edit call of every session. Outside the loop's subagents it exits at once, after a few milliseconds, and it does nothing if the skill is not installed.
+   - `hooks.PreToolUse` – the guard for the loop's subagents. A skill's own hooks do not fire inside a subagent, so without this one they run unguarded, and `state.sh` says so. It runs on every Bash, Monitor, Write, Edit, Read, Grep and Glob call of every session. Outside the loop's subagents it exits at once, after a few milliseconds, and it does nothing if the skill is not installed.
 
 3. **Hide `.claude/` in the checkout:** `echo '.claude/' >> .git/info/exclude`. The campaign worktree and Claude Code's subagent worktrees live there. The loop reads an untracked path in `git status` as someone's work in progress.
 
@@ -136,10 +138,11 @@ At the second wakeup, `/context` shows the skill once, not twice.
 ## How it works
 
 - **`SKILL.md`** – the protocol. Its body is static, so it costs its tokens once per session and once after each compaction.
-- **`scripts/state.sh`** – the first command of every iteration. It prints the checkout and its branch, the tree, the commits since the notes' baseline, the issues and discussions on GitHub, the notes and the names of the techniques.
+- **`scripts/state.sh`** – the first command of every iteration. It prints the checkout and its branch, the tree, the commits since the notes' baseline, the branch against GitHub's, the issues and discussions on GitHub, the notes and the names of the techniques.
 - **`scripts/statusline.sh`** – the status line. Claude Code passes it the plan's usage windows, and it keeps them in `state/scratch/usage`. `state.sh usage` prints them, with what they allow.
 - **`sweep.md`, `scripts/sweep.sh`** – the sweep: how the loop runs one, what an auditor is told, and the lenses. Read only when a sweep is due. Each lens's result, its tier and what it took of the 5-hour window go into `state/sweeps.log`; the next sweep plans with the last three measured. A lens runs until it finds nothing, then rests until enough commits have come. After three empty runs in a row it is retired: each further rest is longer, and only you bring it back sooner. `sweep.sh tally` shows what each lens has found, run by run. A feature lens rests after every run, and a sweep takes at most one, so that it cannot keep the loop going by itself.
 - **`scripts/gates.sh`** – runs the suite; then the test files the change touches twice more, where the CI has failed tests that passed on the author's machine: under the oldest libraries MComix supports, and three times on two processors. Then flake8 beside mypy. Each run has a hard timeout, inside `xvfb-run` where there is one, so that a killed run leaves nothing in `/tmp`. It prints one line per gate.
+- **`scripts/sealed.sh`** – runs a command with MComix's real data, configuration and cache folders hidden behind empty tmpfs mounts, and the recent-files list read-only and empty. `gates.sh` runs every pytest through it, and the loop its probes.
 - **Exported trees** – `gates.sh --export` measures a clean `git archive`. Exports share one mypy cache, so mypy takes a second there, not half a minute.
 - **Worktrees** – `gates.sh --tree` keeps the logs of a tree other than the checkout in `state/scratch/logs/<tree>/`, so gates can run at once in two worktrees. Exports cannot: each new one removes the last.
 - **`guard.sh`** – PreToolUse hook. It enforces the never-rules. It notes each commit the loop makes, to know its own later.
@@ -205,6 +208,7 @@ The project-specific parts are in known places:
 
 - **Fingerprint and settings** – `scripts/paths.sh`.
 - **Gate commands** – `scripts/gates.sh`.
+- **The user's data folders** – `scripts/sealed.sh`, and `real_dirs` in `scripts/guard.sh`.
 - **The GTK, xdist and data-path rules** – the "Guardrails", "Verification gates" and "Evidence standards" sections of `SKILL.md`.
 - **The code base's facts** – `reference.md`.
 - **What sweeps look for** – the lenses in `sweep.md`.
