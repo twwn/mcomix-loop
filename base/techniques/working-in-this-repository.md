@@ -4,7 +4,7 @@ title: Working in this repository
 tags: [testing]
 sources:
   - { resource: "repo:mcomix/image_tools.py" }
-generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-10-03T00:42:59Z" }
+generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-04T21:30:00Z" }
 ---
 
 - **Write the commit message after the gates, from their output** (at 38376fdb): chaining gates.sh && git commit with a message written beforehand put a guessed pass count into c4fe55d1 (3364 for 3360) and 38376fdb (3367 for 3364), which no amend can take back. Run the gates, read the line, then write the message file.
@@ -20,3 +20,7 @@ generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-10-03T00:42:59Z" }
 - **Commit messages known to be wrong, corrected by note**: 098becc5 says "in all 15 pages" (14 were checked) - `git notes` carries the correction.
 - (at e67afd09) **/tmp is a tmpfs and the checkout lives there.** After a restart the checkout is whatever copy was put back, possibly older than GitHub: state.sh then says the baseline of the notes is not in the repository. Compare HEAD with `gh api repos/twwn/mcomix/commits/main --jq .sha` before anything else; nothing is lost when GitHub has the commits. A fetch over https (the repository URL, refspec `+refs/heads/main:refs/remotes/origin/main`) works when ssh refuses the key. The guard refuses the fast-forward, so it is a question for the user, first under Questions. Plain `git fsck` only: its --lost-found option writes a folder into .git.
 - (at fca1c1c2) **A test that builds its file with Pillow runs in the floors venv before the commit**: `xvfb-run -a timeout -k 5 120 STATE/scratch/floorsenv/bin/python -m pytest test/<file>.py -q -p no:cacheprovider`. Pillow 10.1.0 gives every picture of a multi-frame TIFF the same tags (per-frame `encoderinfo` came with 11) and knows no `big_tiff`; three TIFF tests passed on Pillow 13 and under Wine and failed there. A file Pillow cannot write the old way is patched after writing (struct over the IFD chain) or the test skips.
+
+## A checkout behind GitHub
+
+refs/remotes/origin can be stale (2026-12-02: it said 897d8f36 while GitHub had e980cb36, and main sat at e1283e42); `state.sh` then only says the notes' baseline is "not in this repository". Compare `git rev-parse HEAD` with `gh api repos/twwn/mcomix/commits/main --jq .sha`. `git fetch origin` over SSH failed here; `timeout 60 git fetch https://github.com/twwn/mcomix.git main` works and leaves FETCH_HEAD. The guard refuses `git merge --ff-only`, so work goes on a `loop/*` worktree from FETCH_HEAD (`git worktree add -b loop/<name> .claude/worktrees/<name> FETCH_HEAD`) and the user fast-forwards main onto it. (corrected 2026-12-04: `state.sh` now compares BRANCH with GitHub's itself and prints the fetch, `timeout -k 5 60 git fetch https://github.com/twwn/mcomix.git +main:refs/remotes/origin/main`, which also brings origin/main up to date; with a clean tree the guard allows `git merge --ff-only origin/main` where main is an ancestor of it. The worktree is for a branch that diverged or a tree that is not clean.)

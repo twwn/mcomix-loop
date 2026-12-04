@@ -39,6 +39,7 @@
 * [A real click, drag or key under Xvfb: xdotool](a-real-click-drag-or-key-under-xvfb-xdotool.md)
 * [A Wayland compositor for a probe: headless sway, grim, and test/__init__ pinning X11](a-wayland-compositor-for-a-probe-headless-sway.md)
 * [A worker that aborts inside GTK](a-worker-that-aborts-inside-gtk.md)
+* [The covers picture, and real drags between two MComix windows](covers-picture-and-drags-between-windows.md)
 * [Dialogs and widgets that outlive their window](dialogs-and-widgets-that-outlive-their-window.md)
 * [Gio.File.trash() refuses bind mounts and tmpfs: checking without touching the user's trash](gio-trash-refuses-bind-mounts-and-tmpfs.md)
 * [GTK list focus moves only in the active window; xdist workers share one Xvfb](gtk-list-focus-moves-only-in-the-active-window.md)

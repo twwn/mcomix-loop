@@ -75,6 +75,17 @@
 * [The shrink ticks books by the share of the book they save](2026-11-28-the-shrink-ticks-books-by-the-share-of-the-book.md) - unconfirmed
 * [The space-saving commands chain through ticks in their confirmations](2026-11-28-the-space-saving-commands-chain-through-ticks.md) - unconfirmed
 * [Videos in archives are not played](2026-11-28-videos-in-archives-are-not-played.md) - unconfirmed
+* [A move onto a taken name offers Rename beside Replace](2026-11-29-a-move-onto-a-taken-name-offers-rename-beside.md) - unconfirmed
+* [PDF support installs pymupdf-lite, not the PyMuPDF distribution](2026-11-30-pdf-support-installs-pymupdf-lite-not-the.md) - unconfirmed
+* [Save As in the archive editor replaces the book with its ZIP under Always a ZIP](2026-11-30-save-as-in-the-archive-editor-replaces-the-book.md) - unconfirmed
+* [A saved archive can keep the original's dates](2026-12-03-a-saved-archive-can-keep-the-original-s-dates.md) - unconfirmed
+* [Bookmarks is a built-in collection](2026-12-03-bookmarks-is-a-built-in-collection.md) - unconfirmed
+* [Books drag between MComix windows](2026-12-03-books-drag-between-mcomix-windows.md) - unconfirmed
+* [Shrinking books that have no trash](2026-12-03-shrinking-books-that-have-no-trash.md) - unconfirmed
+* [The continuous mode picture shows the thumbnail bar in the page's colour](2026-12-03-the-continuous-mode-picture-shows-the-thumbnail.md) - unconfirmed, replaced
+* [The covers picture shows drawn covers](2026-12-03-the-covers-picture-shows-drawn-covers.md) - unconfirmed
+* [The main window and continuous mode pictures show the thumbnail bar in the page's colour](2026-12-03-the-main-window-and-continuous-mode-pictures.md) - unconfirmed
+* [The thumbnails' background follows the page by default](2026-12-03-the-thumbnails-background-follows-the-page-by.md) - unconfirmed
 
 ## How this installation works
 
@@ -103,3 +114,6 @@
 * [An iteration works until its room runs out, refactor looks above all](2026-11-21-an-iteration-works-until-its-room-runs-out.md) - unconfirmed, replaced
 * [The test suite runs on 8 workers; its memory is lowered by making tests hold less](2026-11-21-the-test-suite-runs-on-8-workers-its-memory-is.md) - unconfirmed
 * [fuzz.yml runs on push only, with no weekly schedule](2026-11-27-fuzz-yml-runs-on-push-only-with-no-weekly.md) - unconfirmed
+* [The ChangeLog lists no fix of a feature new in the same release](2026-11-30-the-changelog-lists-no-fix-of-a-feature-new-in.md) - unconfirmed, replaced
+* [The ChangeLog lists only what the previous release's users can notice](2026-11-30-the-changelog-lists-only-what-the-previous.md) - unconfirmed
+* [Release notes fold the speed-ups, Windows changes and fixes](2026-12-01-release-notes-fold-the-speed-ups-windows.md) - unconfirmed
