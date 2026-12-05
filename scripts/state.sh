@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # First command of every loop iteration: prints the state the skill body used
-# to inject. Kept out of SKILL.md on purpose — the harness re-appends a skill's
-# whole body whenever its rendered text changes, so a state block inside the
-# skill re-bought the entire prompt every iteration. Read-only; output is meant
-# to be read once, not grepped. `state.sh usage` prints only the usage windows;
+# to inject. Kept out of SKILL.md on purpose — the harness appends a skill's
+# whole body at every invocation (Claude Code 2.1.337: 20,000 tokens and more
+# at each wakeup, rendered text unchanged or not), so the body holds only what
+# every iteration needs. Read-only; output is meant to be read once, not
+# grepped. `state.sh usage` prints only the usage windows;
 # at a reserve the rest is left out unless `state.sh --full`.
 
 set -u
@@ -257,7 +258,12 @@ if [ -s "$LEFT" ]; then
 fi
 
 echo "== LOOP_NOTES =="
-if [ -e "$NOTES" ]; then awk 'NR == 1 && /^---$/ { fm = 1; next } fm && /^---$/ { fm = 0; next } !fm' "$NOTES"
+if [ -e "$NOTES" ]; then
+    awk 'NR == 1 && /^---$/ { fm = 1; next } fm && /^---$/ { fm = 0; next } !fm' "$NOTES"
+    # Printed whole at every wakeup: past about 25,000 characters this output
+    # outgrows the Bash tool, which then shows a 2 KB preview (2026-12-04, at 26,283).
+    size=$(wc -m < "$NOTES")
+    [ "$size" -gt "$NOTES_CAP" ] && echo "(LOOP_NOTES is $size characters, over its cap of $NOTES_CAP: cut it down when you next write it, as SKILL.md's \"Handoff: LOOP_NOTES\" says)"
 else echo "MISSING (fresh chain: baseline the gates on a clean tree, write the file from scratch at the end)"; fi
 
 echo "== LOOP_TECHNIQUES: $TECHNIQUES/<name>.md =="
@@ -268,6 +274,7 @@ echo "== sweeps =="
 
 echo "== protocol =="
 echo "Before a lead: grep -rn its file and function in $REJECTED. A ruling from the user: record it with okf.py ruling, as the rule in full, then act."
+echo "After each commit: state.sh usage, then the next lead, in the same turn. An iteration ends only at the window's reserve, when the next lead would not fit before it, when no lead worth doing can be worked and no sweep is due, or to stop."
 echo "End: rewrite LOOP_NOTES, add to LOOP_TECHNIQUES/REJECTED, delete iteration.txt, report, ScheduleWakeup last (60 s; up to 900 while only a CI run is awaited; at the window's reserve, what == usage == says; stop only for 3 quiet / unfixable gate / user's decision, with PushNotification)."
 echo "Never: stash, push, add -A, background commands, suite/probe/mypy without timeout; amend only your own unpushed tip, message only. Findings as they arrive -> $SCRATCH/iteration.txt."
 # A skill's hook does not fire inside a subagent; subagent-guard.sh, from the

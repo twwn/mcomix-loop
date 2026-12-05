@@ -42,6 +42,7 @@ SWEEP=$SCRATCH/sweep
 SWEEPS=$STATE/sweeps.log
 USAGE=$SCRATCH/usage
 OKF="python3 -S $SKILL_DIR/scripts/okf.py"   # -S: stdlib only, and site's start-up is two thirds of its run
+NOTES_CAP=10000    # characters of LOOP_NOTES; state.sh prints it whole at every wakeup and says when it is over
 
 # Per-installation settings, overridable in $STATE/config.sh (seeded from
 # base/config.sh; the guard treats that file as the user's, not the loop's).

@@ -4,7 +4,7 @@
 
 You start it once, with `/loop /mcomix-loop`.
 It wakes every minute; when all that is left waits on a CI run, after up to fifteen.
-Each time, it takes as many leads as it can finish and verify: a bug, a measured slowdown, an incomplete feature, a refactor with a mechanical proof.
+Each time, it takes lead after lead until the usage window's reserve or the leads run out: a bug, a measured slowdown, an incomplete feature, a refactor with a mechanical proof.
 It commits each one, writes itself notes and schedules the next wakeup.
 When no lead is left, it looks for more with a sweep: auditors, one line of inquiry each, whose findings it checks before it believes them.
 
@@ -128,8 +128,6 @@ At the first wakeup:
 - The first tool call is `state.sh`. Its first line names your checkout. Its `== usage ==` section names the 5-hour window; "unknown" there means the status line is not set.
 - `/permissions` → Recently denied is empty.
 
-At the second wakeup, `/context` shows the skill once, not twice.
-
 - **Cancel** – `Esc` while the loop waits cancels the pending wakeup.
 - **Seven days** – Claude Code ends every loop after seven days. Restart it with the same command.
 - **The usage windows** – past a reserve, the loop wakes once an hour, or a minute after the reset, and does nothing else until the reset. Such a wakeup prints only the usage, so that waiting does not fill the context. If the window runs out mid-turn anyway, Claude Code continues the turn by itself at the reset unless you press `Esc`.
@@ -137,7 +135,7 @@ At the second wakeup, `/context` shows the skill once, not twice.
 
 ## How it works
 
-- **`SKILL.md`** – the protocol. Its body is static, so it costs its tokens once per session and once after each compaction.
+- **`SKILL.md`** – the protocol. Every wakeup appends it to the session again, about 20,000 tokens with the rulings, and every later request reads it until a compaction. So it holds what every iteration needs, an iteration goes on from lead to lead rather than ending after one commit, and what only a sweep needs is in `sweep.md`.
 - **`scripts/state.sh`** – the first command of every iteration. It prints the checkout and its branch, the tree, the commits since the notes' baseline, the branch against GitHub's, the issues and discussions on GitHub, the notes and the names of the techniques.
 - **`scripts/statusline.sh`** – the status line. Claude Code passes it the plan's usage windows, and it keeps them in `state/scratch/usage`. `state.sh usage` prints them, with what they allow.
 - **`sweep.md`, `scripts/sweep.sh`** – the sweep: how the loop runs one, what an auditor is told, and the lenses. Read only when a sweep is due. Each lens's result, its tier and what it took of the 5-hour window go into `state/sweeps.log`; the next sweep plans with the last three measured. A lens runs until it finds nothing, then rests until enough commits have come. After three empty runs in a row it is retired: each further rest is longer, and only you bring it back sooner. `sweep.sh tally` shows what each lens has found, run by run. A feature lens rests after every run, and a sweep takes at most one, so that it cannot keep the loop going by itself.

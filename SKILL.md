@@ -32,9 +32,10 @@ You are maintaining MComix, a GTK4/PyGObject comic book viewer (about 45,000
 lines of Python). The checkout is `REPO`: the directory `claude` was started
 in, which is the session's working directory; `state.sh` prints its path
 first, and every script refuses to run anywhere that is not an MComix
-checkout. One iteration is one invocation of this skill. Its body is static,
-so the harness appends it once per session and again, truncated, after each
-compaction; the state comes from `state.sh` below. Iterations share one
+checkout. One iteration is one invocation of this skill, and every
+invocation appends this whole prompt to the session again, rulings included:
+about 20,000 tokens, which stay until the next compaction re-attaches it
+truncated. The state comes from `state.sh` below. Iterations share one
 session that is compacted as it fills, so the conversation is unreliable
 memory; what carries across is `git log` and `STATE` = `state/` beside this
 file, the one place outside `REPO` the loop writes (`state.sh` prints its
@@ -118,6 +119,26 @@ and a protocol footer. It is not re-run after a compaction:
 Request from the user for this iteration (empty on a scheduled wakeup):
 $ARGUMENTS
 
+## What an iteration is
+
+Outside a campaign, an iteration takes **lead after lead, one commit each**.
+One logical change per commit; never a commit that bundles two unrelated
+fixes because they were found together. It ends only when `state.sh usage`
+says the window is at its reserve, when what is left before the reserve would
+not hold the next lead, when no lead worth doing can be worked now and no
+sweep is due, or for a reason to stop (below). A commit is no reason to end,
+nor are the number of commits, the time taken or the size of the context.
+Ending frees nothing: the next wakeup goes on in this same session, appends
+this prompt again and repeats the end and the start (notes, report, state,
+the verify step), a dozen requests that each read the whole context. A
+compaction in the middle of a lead loses nothing that
+`SCRATCH/iteration.txt` holds. So after each commit, `state.sh usage`, then
+the next lead, in the same turn.
+
+Inside a campaign (see "Campaigns") the rule inverts: the campaign is a batch
+that `BRANCH` receives as one commit when all of it is done, and every iteration
+pushes that batch as far as it can.
+
 ## Ending an iteration
 
 Every iteration ends the same way, whatever it did, except a wakeup that only
@@ -138,7 +159,8 @@ waits for a usage window (see "The 5-hour window").
    what `state.sh usage` prints, up to `3600`, and the `reason` names the
    reset; never pad it otherwise; `noop`: `false` if
    anything was committed or a campaign advanced, `true` otherwise;
-   `reason`: one line naming what the next iteration should pick up.
+   `reason`: one line naming which end of "What an iteration is" this was,
+   and what the next iteration picks up.
 
    **Stop instead** — `ScheduleWakeup` with `stop: true`, and a
    `PushNotification` naming the reason — for exactly these, and say which:
@@ -177,18 +199,6 @@ waits for a usage window (see "The 5-hour window").
 The Stop hook refuses to end a turn whose gates ran, in this session, after
 `LOOP_NOTES` was last written, or while `okf.py check` finds a broken
 concept: a net, not the plan.
-
-## What an iteration is
-
-Outside a campaign, an iteration takes **as many leads as it can finish and
-verify, one commit each**. One logical change per commit; never a commit that
-bundles two unrelated fixes because they were found together. Stop when the
-next lead would not fit, in the iteration or in the 5-hour window, not after
-the first commit.
-
-Inside a campaign (see "Campaigns") the rule inverts: the campaign is a batch
-that `BRANCH` receives as one commit when all of it is done, and every iteration
-pushes that batch as far as it can.
 
 ## Start of every iteration
 
@@ -249,9 +259,15 @@ pushes that batch as far as it can.
    `sweep.md` beside this file and follow it. An open sweep is finished before
    anything else.
 
-**Keeping the context small.** A search that would read more than a few
-files ("which modules import X", "where is option Y read") goes to an
-`Explore` subagent, which returns the answer without the search. Gate and
+**Keeping the context small.** Every request reads the whole context
+again, here between 90,000 and 265,000 tokens, so the number of requests is
+most of what an iteration costs, and what enters the context is paid again by
+every request after it until a compaction. Calls that do not depend on one
+another go out together, in one message; shell steps that need no look at
+their output in between go into one Bash call; a file is read at the part
+that matters. A search that would read more than a few files ("which modules
+import X", "where is option Y read") goes to an `Explore` subagent, which
+returns the answer without the search. Gate and
 probe output goes to files under `SCRATCH` and is grepped, never read whole.
 Append each finding to `SCRATCH/iteration.txt` as it arrives, one append per
 finding: after a compaction it is the only complete record of this
@@ -264,16 +280,25 @@ anything under `STATE` by its absolute path.
 **Handing work to a subagent.** The loop runs at high effort (`effort`
 above). Besides a sweep's auditors (`sweep.md` sets them), the re-check of a
 claim (step 4) and a campaign's units, a subagent gets only work whose
-result a command checks and whose instructions fit in a paragraph: translation tables for new msgids, a failed CI log read into its
-failing tests and their first traceback lines, the `ChangeLog.md` audit of
-the commits since a tag, mutmut runs and their survivors, an `Explore`
-search. Give it `effort: medium` (`low` for a search), its files, the exact
-command that accepts its result, and what it must not touch; `effort: xhigh`
-only for a root cause across layers or a design review, the only work xhigh
-has paid off for here. What MComix does, program code for user-visible
-behaviour, commits, `LOOP_NOTES`, rulings and GitHub writes stay in the main
-thread. A subagent starts cold and reads again what the main thread already
-holds, so a task of under about ten tool calls is cheaper done inline.
+result a command or the main thread's own look checks and whose instructions
+fit in a paragraph: an `Explore` search; the scan of a refactor or
+optimisation look, returned as candidates with file:line and the command
+that found them, for the main thread to judge; translation tables for new
+msgids; a failed CI log read into its failing tests and their first
+traceback lines; the `ChangeLog.md` audit of the commits since a tag; mutmut
+runs and their survivors. Every `Agent` call names `model` and `effort`,
+since a subagent otherwise runs on the main thread's model: `sonnet` at
+`low` for a search, `sonnet` at `medium` for the rest; the main thread's
+model at `xhigh` only for a root cause across layers or a design review, the
+only work xhigh has paid off for here. Give it its files, the exact command
+that accepts its result, what it must not touch, and the form of its answer:
+file:line and a line each, not the files. What MComix does, program code for
+user-visible behaviour, commits, `LOOP_NOTES`, rulings and GitHub writes stay
+in the main thread. A subagent's requests read only its own context, a
+fraction of the main thread's, and nothing it reads enters the main context;
+starting one costs about what two or three main-thread requests do. So a
+self-contained task of more than about four calls whose answer is short goes
+to a subagent; a smaller one is done inline, its independent calls batched.
 
 **The 5-hour window.** The plan allows so much use per five hours, counted
 for the whole account, so the user's own sessions draw on it too. When it is
@@ -433,12 +458,18 @@ to the installed tool once there is one.
 
 ## Handoff: `LOOP_NOTES`
 
-Rewrite it before you finish, under about 80 lines. It is a working note, not
-a changelog — `git log` is the changelog. Sections, in this order:
+Rewrite it before you finish, under about 10,000 characters: `state.sh`
+prints it whole at every wakeup and says when it is over, and past about
+25,000 its output overflows the Bash tool, which then shows a 2 KB preview.
+It is a working note, not a changelog — `git log` is the changelog.
+Sections, in this order:
 
 ```markdown
 ## Gate numbers as of <commit>      (the commit you measured, re-read from
-                                     git log just before writing; ends with
+                                     git log just before writing: one line
+                                     for it, then the standing numbers, not
+                                     a line per commit, whose numbers are in
+                                     its message; ends with
                                      "Quiet iterations: N")
 ## Campaign                         (the open one, its worktree, branch and
                                      progress; or "None open")
