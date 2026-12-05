@@ -260,7 +260,7 @@ brief() {   # brief <lens> <commit>
     rules=${rules//'${CLAUDE_SKILL_DIR}'/"$SKILL_DIR"}
     evidence=${evidence//'${CLAUDE_SKILL_DIR}'/"$SKILL_DIR"}
     facts=$(section "## Project facts" "$SKILL_DIR/reference.md")
-    rulings=$($OKF rulings 2>/dev/null | awk '/^What MComix does/ { on = 1; next } /^[^-]/ { on = 0 } on')
+    rulings=$($OKF rulings --full 2>/dev/null | awk '/^What MComix does/ { on = 1; next } /^[^-]/ { on = 0 } on')
     known=$(awk '/^## Questions for the user/ || /^## Leads worth/ { on = 1 } /^## What the last iteration/ || /^## Prompt corrections/ { on = 0 } on' "$NOTES" 2>/dev/null)
     # A heading renamed in SKILL.md must not leave an auditor without the rules.
     [ -n "$text" ] && [ -n "$rules" ] && [ -n "$evidence" ] && [ -n "$facts" ] \

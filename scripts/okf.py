@@ -18,7 +18,13 @@ A source written `repo:<path>` is a file in the MComix checkout.
                        source file changed after the concept was last written
                        or verified, [source gone] where one no longer exists
     okf.py stale       the same, with the files that changed
-    okf.py rulings     the rulings in force, one line each, for the prompt
+    okf.py rulings     the rulings in force, for the prompt: how the
+                       installation works in full, what MComix does by date
+                       and title
+    okf.py rulings --full [word...]
+                       the full text of every ruling in force, or of those
+                       whose title or text holds every word given (case
+                       ignored), these with their file names
     okf.py index       (re)write the index.md files
     okf.py check       conformance; exit 1 and name each problem
     okf.py state       what state.sh shows of the bundle, in one start-up:
@@ -256,25 +262,44 @@ def replaced_rulings(items):
     return {str(s) for c in items for s in c[2].get('replaces') or []}
 
 
-def cmd_rulings(state):
+def cmd_rulings(state, full=False, words=()):
+    """The rulings in force, grouped by tag. In the prompt (full=False), those
+    tagged installation are printed in full and those tagged program as date
+    and title: the skill's whole text, these included, is appended to the
+    session at every wakeup, and a program ruling matters only to a change to
+    what it names, which reads it with `--full <word>` first. With words, only
+    the rulings whose title or text holds all of them, with their file names.
+    Unconfirmed is the rule; the few the user confirmed are marked."""
     items = concepts(state, 'decisions')
     if not items:
         print('(no rulings recorded)')
         return
     replaced = replaced_rulings(items)
     in_force = [c for c in items if c[0] not in replaced]
+    words = [w.lower() for w in words]
+    shown = 0
     for tag, heading in RULING_TAGS:
         group = [c for c in in_force if tag in (c[2].get('tags') or [])]
+        if words:
+            group = [c for c in group
+                     if all(w in (str(c[2].get('title', '')) + ' ' + c[3]).lower() for w in words)]
         if not group:
             continue
-        print(f'{heading}:')
+        titles = not full and tag == 'program'
+        print(f'{heading}{" (titles; okf.py rulings --full <word>... prints a ruling in full)" if titles else ""}:')
         for slug, _, fm, body, _ in group:
-            text = ' '.join(body.split())
             date = slug[:10] if re.match(r'\d{4}-\d{2}-\d{2}', slug) else ''
-            flag = '' if human_confirmed(fm) else ' (unconfirmed)'
-            print(f'- {date + ": " if date else ""}{text}{flag}')
-    if len(in_force) < len(items):
-        print(f'({len(items) - len(in_force)} replaced rulings are not shown; their files stay in decisions/.)')
+            text = str(fm.get('title', '')).strip() if titles else ' '.join(body.split())
+            flag = ' (confirmed)' if human_confirmed(fm) else ''
+            name = f' [{slug}.md]' if words else ''
+            print(f'- {date + ": " if date else ""}{text}{flag}{name}')
+            shown += 1
+    if words and not shown:
+        print('(no ruling in force holds ' + ' and '.join(repr(w) for w in words) + ')')
+    if not words:
+        print('Rulings are unconfirmed unless marked (confirmed).')
+        if len(in_force) < len(items):
+            print(f'({len(items) - len(in_force)} replaced rulings are not shown; their files stay in decisions/.)')
 
 
 def cmd_index(state, quiet=False):
@@ -453,7 +478,10 @@ def main(argv):
     elif cmd == 'stale':
         cmd_stale(state)
     elif cmd == 'rulings':
-        cmd_rulings(state)
+        full = len(argv) > 2 and argv[2] == '--full'
+        if len(argv) > 2 and not full:
+            sys.exit('usage: okf.py rulings [--full [word...]]')
+        cmd_rulings(state, full, argv[3:] if full else ())
     elif cmd == 'index':
         cmd_index(state)
     elif cmd == 'check':

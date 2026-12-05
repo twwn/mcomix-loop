@@ -4,8 +4,9 @@ Reporting, Reference) is not. If the heading "# MComix maintenance loop" is
 not in context, Read SKILL.md (state.sh printed the skill's state/ directory;
 SKILL.md is one level up). For the facts and the user's rulings, Read
 reference.md and state/project.md, and run `python3 <skill>/scripts/okf.py
-rulings`; for a technique, Read state/techniques/<name>.md. Read SKILL.md from
-"## Campaigns" if LOOP_NOTES has a campaign open. What this iteration found
+rulings` (`--full <word>...` for a ruling in full); for a technique, Read
+state/techniques/<name>.md. Read SKILL.md from "## Campaigns" if LOOP_NOTES
+has a campaign open. What this iteration found
 before the compaction is in state/scratch/iteration.txt; do not re-run
 state.sh. If that file says a sweep is open, Read sweep.md beside SKILL.md and
 go on from `scripts/sweep.sh wait`. Before a new lead or a sweep, run

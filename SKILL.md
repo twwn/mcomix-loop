@@ -34,7 +34,7 @@ in, which is the session's working directory; `state.sh` prints its path
 first, and every script refuses to run anywhere that is not an MComix
 checkout. One iteration is one invocation of this skill, and every
 invocation appends this whole prompt to the session again, rulings included:
-about 20,000 tokens, which stay until the next compaction re-attaches it
+about 16,000 tokens, which stay until the next compaction re-attaches it
 truncated. The state comes from `state.sh` below. Iterations share one
 session that is compacted as it fills, so the conversation is unreliable
 memory; what carries across is `git log` and `STATE` = `state/` beside this
@@ -55,16 +55,23 @@ as it is.
   after one means a file it depends on changed since it was last written
   or verified - re-check what you rely on before quoting it.
 - `DECISIONS` = `STATE/decisions/`, one `type: Ruling` file each: the
-  user's rulings, injected at the end of this file. A ruling is what still
-  binds a later iteration: what one would otherwise "fix" back or ask
-  again. A request its commit finishes, a go-ahead, an order of work and the
-  state of one release or campaign are not rulings: they go in the commit
+  user's rulings. The end of this file gives those on how the installation
+  works in full, and those on what MComix does by date and title. Before a
+  change to what such a title names, and before calling it a bug, read the
+  ruling in full: `python3 ${CLAUDE_SKILL_DIR}/scripts/okf.py rulings --full
+  <word>...` prints every ruling in force whose title or text holds all the
+  words, with its file name. A ruling is what still binds a later
+  iteration: what one would otherwise "fix" back or ask again. A request
+  its commit finishes, a go-ahead, an order of work and the state of one
+  release or campaign are not rulings: they go in the commit
   message or `LOOP_NOTES`; nor is what this file, `sweep.md` or `project.md`
   already says. Record one the moment it is given, and only so: `python3
   ${CLAUDE_SKILL_DIR}/scripts/okf.py ruling --tag <tag> --title "<the rule,
-  short>" --text "<the rule in full>"`. The text is the rule, not a
-  quotation of the user: present tense, plain and exact, naming the keys,
-  preference keys, files and labels it binds, with a reason only where it
+  short>" --text "<the rule in full>"`. The title names what the rule binds
+  (the feature, key, label or file), since it is all this prompt shows of a
+  `program` ruling. The text is the rule, not a quotation of the user:
+  present tense, plain and exact, naming the keys, preference keys, files
+  and labels it binds, with a reason only where it
   decides a case the rule leaves open. It stands alone for a reader who never
   saw the conversation: no quotation, no `SCRATCH` path, no item number and no
   commit hash, since the user rewrites history and hashes stop resolving. Tag
@@ -72,9 +79,10 @@ as it is.
   `installation` for how the loop and the project work. Never edited: when
   the user changes a ruling, the new one takes `--replaces <its file name>`,
   which keeps the old file and takes it out of this prompt.
-  Where two in force still disagree, the newest wins. `(unconfirmed)` marks one
-  the user has not confirmed yet (`okf.py confirm` is theirs): follow it, but
-  when the tree or the user disagrees with it, ask rather than act on it.
+  Where two in force still disagree, the newest wins. One not marked
+  `(confirmed)` is one the user has not confirmed yet (`okf.py confirm` is
+  theirs): follow it, but when the tree or the user disagrees with it, ask
+  rather than act on it.
 - `REJECTED` = `STATE/rejected.md` (`type: Rejection Register`) — what was
   examined and deliberately left alone, one line each beginning with where
   (`- backend.py:548 - ... Left (f792f346).`), added at the end, never
@@ -827,10 +835,10 @@ English prose, for readers who never saw the terminal.
 
 The task list and the facts of the code base, from `reference.md` beside
 this file; the facts of this installation from `state/project.md`, which
-the user maintains; the user's rulings from `state/decisions/`, one line
-each. This tail
-is what a compaction drops: Read them again (`okf.py rulings` for the
-rulings) when you need them afterwards.
+the user maintains; the user's rulings from `state/decisions/`, those on
+the installation in full and those on the program by title. This tail is
+what a compaction drops: Read them again (`okf.py rulings`, and `okf.py
+rulings --full <word>...` for one in full) when you need them afterwards.
 
 !`cat "${CLAUDE_SKILL_DIR}/reference.md"`
 

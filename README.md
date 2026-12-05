@@ -118,9 +118,11 @@ Then:
 ## Run
 
 ```text
-cd <checkout> && claude
+cd <checkout> && claude --settings ~/.claude/skills/mcomix-loop/loop-settings.json
 /loop /mcomix-loop                 # or: /loop /mcomix-loop do the three leads
 ```
+
+`loop-settings.json` applies to the loop's session only. It keeps out of every request what the loop never uses: the claude.ai connectors with their tools, the skills synced from claude.ai, and the bundled skills other than `/loop`, which you can still type. On 2.1.337 that was about 44,000 characters per request, some 11,000 tokens. Its keys are those of 2.1.337; an older Claude Code may not know them.
 
 At the first wakeup:
 
@@ -135,7 +137,8 @@ At the first wakeup:
 
 ## How it works
 
-- **`SKILL.md`** – the protocol. Every wakeup appends it to the session again, about 20,000 tokens with the rulings, and every later request reads it until a compaction. So it holds what every iteration needs, an iteration goes on from lead to lead rather than ending after one commit, and what only a sweep needs is in `sweep.md`.
+- **`SKILL.md`** – the protocol. Every wakeup appends it to the session again, about 16,000 tokens with the rulings, and every later request reads it until a compaction. So it holds what every iteration needs, an iteration goes on from lead to lead rather than ending after one commit, and what only a sweep needs is in `sweep.md`.
+- **`loop-settings.json`** – settings for the loop's session alone, passed with `--settings` (see Run).
 - **`scripts/state.sh`** – the first command of every iteration. It prints the checkout and its branch, the tree, the commits since the notes' baseline, the branch against GitHub's, the issues and discussions on GitHub, the notes and the names of the techniques.
 - **`scripts/statusline.sh`** – the status line. Claude Code passes it the plan's usage windows, and it keeps them in `state/scratch/usage`. `state.sh usage` prints them, with what they allow.
 - **`sweep.md`, `scripts/sweep.sh`** – the sweep: how the loop runs one, what an auditor is told, and the lenses. Read only when a sweep is due. Each lens's result, its tier and what it took of the 5-hour window go into `state/sweeps.log`; the next sweep plans with the last three measured. A lens runs until it finds nothing, then rests until enough commits have come. After three empty runs in a row it is retired: each further rest is longer, and only you bring it back sooner. `sweep.sh tally` shows what each lens has found, run by run. A feature lens rests after every run, and a sweep takes at most one, so that it cannot keep the loop going by itself.
@@ -162,7 +165,7 @@ The `index.md` files are generated.
 | `notes.md` | Iteration Notes | Gate numbers, open campaign, questions, the last claim, leads | Rewritten every iteration | In full, every iteration |
 | `techniques/*.md` | Technique | How to measure and test this code base. One topic each, with the source files it depends on | Added to, corrected in place with Edit, never deleted | Names every iteration, flagged when a source changed. Files on demand |
 | `rejected.md` | Rejection Register | What was examined and left alone, and why | Added to, corrected in place with Edit | By `grep`, before each lead |
-| `decisions/*.md` | Ruling | Your rulings, each stated as the rule it sets, tagged `program` or `installation` | By `okf.py ruling`, never edited. Confirmed by you | One line each, in the prompt. Unconfirmed ones marked, replaced ones left out |
+| `decisions/*.md` | Ruling | Your rulings, each stated as the rule it sets, tagged `program` or `installation` | By `okf.py ruling`, never edited. Confirmed by you | In the prompt: those on the installation in full, those on the program by title; `okf.py rulings --full <word>` prints one in full. Confirmed ones marked, replaced ones left out |
 | `project.md` | Installation | The facts of your installation | By you | In full, in the prompt |
 
 `reference.md` holds the task list and the facts of the code base.
