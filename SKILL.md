@@ -242,9 +242,13 @@ concept: a net, not the plan.
    from `origin/<BRANCH>` (as "Campaigns" makes a stream's), and ask under
    `Questions for the user`.
 
-4. **Verify the last iteration.** Run `gates.sh pytest` (cheap; catches
-   flakes); the full `gates.sh` only if steps 2–3 found something or you are
-   about to touch what could move flake8 or mypy. Then **re-run the one
+4. **Verify the last iteration.** Run `gates.sh pytest`. On the tree the
+   last iteration gated it does not run again: it prints that pass, marked
+   "(same tree, passed at …)", and that is enough, since flakes are what the
+   slow gate's three runs are for. It runs when anything moved since:
+   foreign commits, the user's edits, a left-behind iteration. The full
+   `gates.sh` only if steps 2–3 found something or you are about to touch
+   what could move flake8 or mypy. Then **re-run the one
    command `What the last iteration changed` recorded** — the probe, the
    benchmark, the `ast` comparison behind its central claim — and compare
    what it prints now with what the notes say it printed: the iteration that
@@ -531,11 +535,12 @@ on `LOOP_NOTES` is exactly why it exists.
 
 All of them, before every commit, by one command:
 `${CLAUDE_SKILL_DIR}/scripts/gates.sh [pytest|static|deprecations]
-[--tree <dir>] [--export[=<rev>]]`. It prints one line per gate and leaves
-the full logs in `SCRATCH/pytest.txt`, `flake8.txt` and `mypy.txt` (for a
-`--tree` other than the checkout, in `SCRATCH/logs/<tree>/`; its last line
-names the directory); `deprecations` lists the `DeprecationWarning` names the
-last suite run reached. What it runs, for probes that need a variant:
+[--tree <dir>] [--export[=<rev>]] [--fresh]`. It prints one line per gate
+and leaves the full logs in `SCRATCH/pytest.txt`, `flake8.txt` and
+`mypy.txt` (for a `--tree` other than the checkout, in `SCRATCH/logs/<tree>/`;
+its last line names the directory); `deprecations` lists the
+`DeprecationWarning` names the last suite run reached. What it runs, for
+probes that need a variant:
 
 ```sh
 ${CLAUDE_SKILL_DIR}/scripts/sealed.sh env -u WAYLAND_DISPLAY GDK_BACKEND=x11 \
@@ -551,9 +556,25 @@ CI has failed tests that passed here: under the floors venv
 times on two processors under four workers, the CI runner's timing. The
 touched files are those changed in the tree; in a clean tree, those `HEAD`
 changed; in an export, those of the exported revision. At most eight go into
-one run, each run inside `T_PYTEST`. The `floors:` and `slow:` lines are gates
-like the others; `floors: SKIPPED` means the venv is missing, and the
-technique "A test that passes here and fails in the CI" rebuilds it.
+one run, each run inside `T_PYTEST`. The three runs go at once, each on two
+processors of its own, while the floors run (and, in the full `gates.sh`,
+flake8 and mypy) uses the processors left; the suite runs alone before them.
+Their logs are `floors.txt` and `slow.1.txt` to `slow.3.txt`. The `floors:`
+and `slow:` lines are gates like the others; `floors: SKIPPED` means the venv
+is missing, and the technique "A test that passes here and fails in the CI"
+rebuilds it.
+
+**A gate that passed does not run again on the same tree.** Within three
+hours, on the same content (untracked files included), in the same place,
+with the same touched files, interpreters and settings, `gates.sh` prints the
+lines of that pass, each marked "(same tree, passed at HH:MM)". So a commit
+of the tree just gated needs no second run, and `gates.sh` after `gates.sh
+pytest` runs only flake8 and mypy. A failure is never kept. `--fresh` runs
+anyway, for a suspected flake or a changed system, never as a routine second
+look. The suite and the runs after it hold a lock that every `gates.sh` on
+the machine takes, so two sessions' suites (or two worktrees') take turns
+instead of sharing the processors near `T_PYTEST`; a `lock:` line says how
+long a run waited, and for whom.
 
 Run outside `xvfb-run`, the suite hangs rather than failing. The screen is
 the CI's: `xvfb-run`'s own default is smaller (640x480 here), a window is as
@@ -802,8 +823,9 @@ favour and run the gates again. Never rebase or amend anything of theirs.
 Work one campaign at a time and pick nothing else while it is open. Fan work
 out to subagents only where the units are independent — modules that do not
 import one another — and merge the branches back into `loop/<campaign>` one
-at a time with the gates run over the union. Gates may run at once in separate
-worktrees (`--tree`), but never `--export`, which removes every other export.
+at a time with the gates run over the union. Gates may be started at once in
+separate worktrees (`--tree`), where their suites take turns under the lock,
+but never with `--export`, which removes every other export.
 Pieces that share scaffolding,
 such as several views over one model, stay in one thread. A subagent with
 `isolation: "worktree"` branches from `BRANCH` (only because

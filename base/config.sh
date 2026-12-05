@@ -12,6 +12,12 @@ T_MYPY=120
 # times on two processors under SLOW_WORKERS (4) workers, at most GATE_CHUNK (8)
 # files a run, each run inside T_PYTEST.
 # GATE_CHUNK=8
+# A gate that passed on the same tree within GATE_CACHE_MINUTES prints that pass
+# instead of running again (gates.sh --fresh runs it); 0 never keeps one. A run
+# waits up to GATE_LOCK_WAIT seconds for another gates.sh's suite on this machine,
+# then runs beside it; a wait and a run should fit in BASH_DEFAULT_TIMEOUT_MS.
+# GATE_CACHE_MINUTES=180
+# GATE_LOCK_WAIT=180
 
 # Where `gates.sh --export` unpacks a clean tree (default: state/scratch/).
 # On Python 3.12, and 3.13 before 3.13.6, the forkserver listens on a socket file
