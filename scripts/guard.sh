@@ -65,6 +65,24 @@ case "$session" in
            || deny "cannot write $SESSIONS/$session, without which this session's subagents would run unguarded." ;;
 esac
 
+# An auditor's calls while a sweep is open, one empty file each, since the
+# hooks of parallel calls run at once: past SWEEP_CALLS it may only write its
+# report. Left to count for themselves, auditors briefed to stop at 40 made
+# 41 to 92 (November 2026), and the late calls, which read the most, cost the
+# most. WebSearch and WebFetch pass no hook here and are not counted.
+if [ -n "$agent" ] && [ -e "$SWEEP/started" ] && [ "$SWEEP_CALLS" -gt 0 ] 2>/dev/null; then
+    calls=$SWEEP/calls/${agent//[!A-Za-z0-9_-]/_}
+    { [ -d "$calls" ] || mkdir -p "$calls"; } 2>/dev/null
+    : 2>/dev/null > "$calls/${EPOCHREALTIME:-$SECONDS}.$$.$RANDOM"
+    set +f; made=("$calls"/*); set -f
+    if [ "${#made[@]}" -gt "$SWEEP_CALLS" ]; then
+        report=""
+        case "$tool:$path" in Write:"$SWEEP"/*.md) report=${path#"$SWEEP"/} ;; esac
+        [[ -n "$report" && "$report" != */* && "$report" != *.brief.md ]] \
+            || deny "this auditor has made ${#made[@]} tool calls, past the sweep's limit of $SWEEP_CALLS (SWEEP_CALLS): write your report now, with what you have shown, to $SWEEP/<your lens>.md; every other call is refused."
+    fi
+fi
+
 # The user's real MComix data, configuration and cache, its Flatpak's folders
 # and GTK's list of recent files: never read, listed, written or deleted, by
 # any route. The tests and probes that run MComix code reach them from Python,
@@ -229,6 +247,25 @@ check_appendonly() {   # $1: one segment, $2: a file the shell may only append t
     case "${t[0]}" in
         cp|mv|install|*/cp|*/mv) [ "${t[${#t[@]}-1]}" = "$f" ] && deny "$name is never replaced; append with '>>', or $edit." ;;
     esac
+    return 0
+}
+
+# find over the loop's memory with -delete, or -exec rm, unlink or mv: the
+# same rule as rm, for a route rm's check does not see.
+check_find() {   # $@: the tokens after 'find'
+    local tok prev="" del=0
+    for tok in "$@"; do
+        case "$tok" in -delete) del=1 ;; esac
+        case "$prev:$tok" in -exec:*rm|-exec:*unlink|-exec:*mv|-execdir:*rm|-execdir:*unlink|-execdir:*mv|-ok:*rm|-okdir:*rm) del=1 ;; esac
+        prev=$tok
+    done
+    [ "$del" -eq 1 ] || return 0
+    for tok in "$@"; do
+        case "${tok%/}" in
+            "$STATE"|"$NOTES"|"$REJECTED"|"$COMMITS"|"$TECHNIQUES"|"$TECHNIQUES"/*|"$DECISIONS"|"$DECISIONS"/*|"$STATE"/project.md)
+                deny "the loop's memory is rewritten, added to or corrected, never deleted; find does not delete there either." ;;
+        esac
+    done
     return 0
 }
 
@@ -812,7 +849,8 @@ for seg in "${segs[@]}"; do
     for ((i = 0; i < ${#toks[@]}; i++)); do
         case "${toks[$i]}" in
             git|*/git) check_git "${toks[@]:$((i + 1))}" ;;
-            rm|/bin/rm|/usr/bin/rm) check_rm "${toks[@]:$((i + 1))}" ;;
+            rm|/bin/rm|/usr/bin/rm|unlink|/bin/unlink|/usr/bin/unlink) check_rm "${toks[@]:$((i + 1))}" ;;
+            find|*/find) check_find "${toks[@]:$((i + 1))}" ;;
             gh|*/gh) check_gh "${toks[@]:$((i + 1))}" ;;
         esac
     done
