@@ -620,7 +620,11 @@ command — the Bash tool's own timeout backgrounds an overrun instead of
 killing it, which hides a hang. Under `xvfb-run` the timeout goes after it,
 directly before the Python run: `xvfb-run` has no trap, so one killed from
 outside leaves its `/tmp/xvfb-run.*` behind. A hang (124) is itself a finding.
-Foreground only, never `run_in_background`.
+Foreground only, never `run_in_background`. The harness moves a call to the
+background by itself: a subagent's after 180 s, whatever its `timeout`, and
+the main thread's when a subagent's message arrives. So what a subagent runs
+fits in 170 s, a longer run in slices of it; a main-thread command moved
+that way is not run again beside itself: wait for its output file.
 
 ## Commits
 
