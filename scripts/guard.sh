@@ -157,12 +157,14 @@ fi
 
 # Heredoc bodies are data (a commit message, a note being appended), not
 # commands: drop every line between a `<<WORD` and its terminator before the
-# text is inspected, keeping the line that carries the operator.
+# text is inspected, keeping the line that carries the operator. A `<<<`
+# here-string has no body: the lines after it are commands.
 if [[ "$cmd" == *"<<"* ]]; then
     cmd=$(printf '%s\n' "$cmd" | awk '
         body == "" {
-            if (match($0, /<<-?[[:space:]]*["'"'"']?[A-Za-z_][A-Za-z0-9_]*["'"'"']?/)) {
-                d = substr($0, RSTART, RLENGTH); sub(/^<<-?[[:space:]]*/, "", d); gsub(/["'"'"']/, "", d)
+            s = $0; gsub(/<<</, "   ", s)
+            if (match(s, /<<-?[[:space:]]*["'"'"']?[A-Za-z_][A-Za-z0-9_]*["'"'"']?/)) {
+                d = substr(s, RSTART, RLENGTH); sub(/^<<-?[[:space:]]*/, "", d); gsub(/["'"'"']/, "", d)
                 body = d
             }
             print; next

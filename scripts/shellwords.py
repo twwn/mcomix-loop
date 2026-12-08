@@ -10,7 +10,7 @@ first on sys.path.
 import re
 import shlex
 
-HEREDOC = re.compile(r"<<(-?)\s*(['\"]?)([A-Za-z_]\w*)\2")
+HEREDOC = re.compile(r"(?<!<)<<(?!<)(-?)\s*(['\"]?)([A-Za-z_]\w*)\2")   # not a <<< here-string
 SEPARATORS = {';', '&', '&&', '|', '||', '|&', ';;', '(', ')', '\n'}
 
 
