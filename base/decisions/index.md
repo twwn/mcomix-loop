@@ -47,7 +47,7 @@
 * [Ctrl+F searches the covers the main window shows while no book is open](2026-11-17-ctrl-f-searches-the-covers-the-main-window.md) - unconfirmed
 * [In the library, Ctrl+Enter opens a book as if it were opened directly](2026-11-17-in-the-library-ctrl-enter-opens-a-book-as-if-it.md) - unconfirmed
 * [Library covers are stored at the cover size times the screen scale](2026-11-17-library-covers-are-stored-at-the-cover-size.md) - unconfirmed
-* [The frame around thumbnails and library covers has a width the reader sets, 0 for none](2026-11-17-the-frame-around-thumbnails-and-library-covers.md) - unconfirmed
+* [The frame around thumbnails and library covers has a width the reader sets, 0 for none](2026-11-17-the-frame-around-thumbnails-and-library-covers.md) - unconfirmed, replaced
 * [The library's private cover store is WebP or AVIF](2026-11-17-the-library-s-private-cover-store-is-webp-or.md) - unconfirmed
 * [The main window's shelf of covers has no heading row](2026-11-17-the-main-window-s-shelf-of-covers-has-no.md) - unconfirmed
 * [In fullscreen, the pointer and the Leave fullscreen button hide after a delay the reader sets, 0 for never](2026-11-18-in-fullscreen-the-pointer-and-the-leave.md) - unconfirmed
@@ -86,6 +86,13 @@
 * [The covers picture shows drawn covers](2026-12-03-the-covers-picture-shows-drawn-covers.md) - unconfirmed
 * [The main window and continuous mode pictures show the thumbnail bar in the page's colour](2026-12-03-the-main-window-and-continuous-mode-pictures.md) - unconfirmed
 * [The thumbnails' background follows the page by default](2026-12-03-the-thumbnails-background-follows-the-page-by.md) - unconfirmed
+* [A selected library cover is marked round the picture it draws](2026-12-04-a-selected-library-cover-is-marked-round-the.md) - unconfirmed
+* [The frame around thumbnails and library covers has a width the reader sets, 0 for none](2026-12-04-the-frame-around-thumbnails-and-library-covers.md) - unconfirmed
+* [The library's covers are shown on the ground of the colour scheme](2026-12-04-the-library-s-covers-are-shown-on-the-ground-of.md) - unconfirmed
+* [A library book is the file its path leads to, symbolic links resolved](2026-12-05-a-library-book-is-the-file-its-path-leads-to.md) - unconfirmed
+* [Labels and messages end with the ellipsis character](2026-12-05-labels-and-messages-end-with-the-ellipsis.md) - unconfirmed
+* [The main window offers all three space-saving commands for the open book](2026-12-05-the-main-window-offers-all-three-space-saving.md) - unconfirmed
+* [Repack as ZIP keeps empty folders and comments of a ZIP, by a preference](2026-12-06-repack-as-zip-keeps-empty-folders-and-comments.md) - unconfirmed
 
 ## How this installation works
 
@@ -117,3 +124,4 @@
 * [The ChangeLog lists no fix of a feature new in the same release](2026-11-30-the-changelog-lists-no-fix-of-a-feature-new-in.md) - unconfirmed, replaced
 * [The ChangeLog lists only what the previous release's users can notice](2026-11-30-the-changelog-lists-only-what-the-previous.md) - unconfirmed
 * [Release notes fold the speed-ups, Windows changes and fixes](2026-12-01-release-notes-fold-the-speed-ups-windows.md) - unconfirmed
+* [Program code before test-only work](2026-12-05-program-code-before-test-only-work.md) - unconfirmed

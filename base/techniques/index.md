@@ -61,6 +61,7 @@
 * [The suite draws plain GTK: libadwaita's look shows only after theme.follow_theme()](the-suite-draws-plain-gtk-libadwaita-s-look-needs-follow-theme.md)
 * [Threads that share one thing](threads-that-share-one-thing.md)
 * [Which thread reaches something, across the whole suite](which-thread-reaches-something-across-the-whole.md)
+* [Xvfb opens the NVIDIA card: hide the GPU from every run](xvfb-opens-the-nvidia-card-hide-the-gpu-from-every-run.md)
 
 ## The MComix code base
 
@@ -78,6 +79,7 @@
 * [Changing the pages of the open book](changing-the-pages-of-the-open-book.md)
 * [Check-then-act on the file system, and code loaded from the working directory](check-then-act-on-the-file-system-and-code.md)
 * [Double page turns, traced](double-page-turns-traced.md)
+* [Find duplicates: measuring the page comparison against altered copies and distinct pages](duplicates-page-comparison-altered-copies.md)
 * [Encrypted archives: nothing asks on the reader's behalf](encrypted-archives-nothing-asks-on-the-reader-s.md)
 * [Every SQL statement the suite runs, explained](every-sql-statement-the-suite-runs-explained.md)
 * [Every way a book is left, and the question about its changes](every-way-a-book-is-left-and-the-question-about.md)
@@ -94,6 +96,7 @@
 * [Refactor and optimisation looks: what was searched, and how](refactor-and-optimisation-looks-what-was-searched-and-how.md)
 * [Scaling quality: measuring moiré, and Pillow's pass order](scaling-quality-measuring-moire-and-pillow-s-pass-order.md)
 * [Sorts that leave ties to the listing order](sorts-that-leave-ties-to-the-listing-order.md)
+* [Space-saving commands: benchmarking Find Books, the shrink, lossless WebP and repack](space-saving-benchmark-survey-shrink-lossless-repack.md)
 * [Start-up import time: -X importtime, and what is left](start-up-import-time-x-importtime-and-what-is-left.md)
 * [Stored covers: picture formats measured (PNG, WebP, AVIF, JPEG, JXL)](stored-covers-picture-formats-measured.md)
 * [Text a reader typed, used as a pattern](text-a-reader-typed-used-as-a-pattern.md)

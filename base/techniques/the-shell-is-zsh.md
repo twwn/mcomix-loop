@@ -6,7 +6,7 @@ generated: { by: mcomix-loop/claude, at: "2026-09-27T12:00:00Z" }
 ---
 
 - **The Bash tool runs zsh here**, not bash, and each of these once gave a wrong or silently skipped result:
-  - an unquoted `$FILES` holding several paths stays one word, so `cp $FILES dest` gets one path that does not exist (a gate script once re-read an old log this way and reported a pass it had not run);
+  - an unquoted `$FILES` holding several paths stays one word, so `cp $FILES dest` gets one path that does not exist (a gate script once re-read an old log this way and reported a pass it had not run), and a list of languages in one variable reached a script as one argument (2026-12-06): list the words with `set -- a b c` and pass `"$@"`;
   - `echo ====` fails ("= not found", `=word` is a command-path expansion) and aborts a `&&` chain - use `echo --`;
   - a glob that matches nothing aborts the whole command ("no matches found"), including an unquoted `grep --include=*.py`, a pathspec like `'mcomix/**/*.py'` passed to git, and `rm dir/*` on an empty directory;
   - `modules` is read-only and `path` is tied to `PATH` - assigning either breaks the command or every later lookup;

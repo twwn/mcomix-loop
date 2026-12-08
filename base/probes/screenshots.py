@@ -198,7 +198,8 @@ class Probe(MComixTest):
         """The main window with no book open, pitch black: the library's
         covers.  SHELF_COVERS names a folder of pictures, each the cover
         of one book, shown in the order of their names.  At 1800x1230 and the cover sizes of a 1080-pixel screen,
-        reduced to 1280 wide: mcomix-covers.png."""
+        reduced to 1280 wide: mcomix-covers.png.  SHELF_SELECT, a
+        position, selects that cover."""
         import zipfile
         from mcomix.library import backend
         from mcomix import preview
@@ -232,6 +233,12 @@ class Probe(MComixTest):
             window.present()
             pump(2000)
             wait_for(lambda: window._shelf is not None, 10)
+            if os.environ.get('SHELF_SELECT'):
+                # One cover picked out, to show what a selection is.
+                covers = window._shelf.book_area._covers
+                wait_for(lambda: all(item.thumbnail is not None
+                                     for item in covers.each_item()), 20)
+                covers.select_positions([int(os.environ['SHELF_SELECT'])])
             subprocess.run(['xdotool', 'mousemove', '2380', '1690'])
             wait_for(lambda: False, seconds=12)
             pump(2000)
