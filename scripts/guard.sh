@@ -220,9 +220,6 @@ esac
 for d in "${real_dirs[@]}"; do
     case "$data" in *"$d"*) deny "real user data path in the command: $real_data_help" ;; esac
 done
-case " $flat" in
-    *" sudo "*|*"|sudo "*|*";sudo "*|*"&&sudo "*) deny "no sudo." ;;
-esac
 
 # Rules below run per command segment, not over the whole string: a single
 # command that appends to LOOP_TECHNIQUES and also runs `sed -i` on a source
@@ -808,6 +805,8 @@ for seg in "${segs[@]}"; do
     # password), and wine draws where DISPLAY points. Known by the command, the
     # script it names, or the code it passes on -c or stdin.
     case "$word" in
+        sudo|*/sudo|doas|*/doas|pkexec|*/pkexec)
+            deny "no sudo." ;;
         cd)
             d=${toks[i + 1]:-}; d=${d//[\"\']/}
             case "$d" in /*) cdir=$d ;; ""|-*) ;; *) cdir=${cdir:-${cwd:-$REPO}}/$d ;; esac ;;
