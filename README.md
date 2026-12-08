@@ -8,10 +8,11 @@ Each time, it takes lead after lead until the usage window's reserve or the lead
 It commits each one, writes itself notes and schedules the next wakeup.
 When no lead is left, it looks for more with a sweep: auditors, one line of inquiry each, whose findings it checks before it believes them.
 
-It stops by itself for three reasons only:
+It stops by itself for four reasons only:
 
 - **Quiet** – three iterations in a row committed nothing, advanced no campaign and left no lead from a sweep.
 - **Stuck** – a gate broke, and it can neither fix nor attribute the cause.
+- **Your data** – something may have touched your real MComix data. It stops at once and names the files and commits.
 - **Your call** – a decision that is yours is all that is left. Until then the question waits in its notes, and it works the other leads.
 
 It targets the fork's GTK 4 code base.
