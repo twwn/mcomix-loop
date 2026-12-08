@@ -272,15 +272,28 @@ check_find() {   # $@: the tokens after 'find'
 }
 
 check_rm() {   # $@: the tokens after 'rm'
-    local recursive=0 tok
+    local recursive=0 tok here=${cdir:-${cwd:-$REPO}}
     for tok in "$@"; do
         case "$tok" in
-            -*[rR]*|--recursive) recursive=1 ;;
+            --recursive) recursive=1 ;;
+            --*) ;;                      # --force and --verbose hold an r too
+            -*[rR]*) recursive=1 ;;
         esac
     done
     for tok in "$@"; do
         case "$tok" in
             -*) continue ;;
+        esac
+        # A relative path is where the command runs: `rm -rf mcomix` in the
+        # checkout is the checkout's. One spelled through a variable is left
+        # as it is, unread.
+        case "$tok:$here" in
+            /*|'~'*|*'$'*) ;;
+            *) tok=$here/$tok
+               while [[ "$tok" == *"/./"* ]]; do tok=${tok//\/.\//\/}; done
+               tok=${tok%/.} ;;
+        esac
+        case "$tok" in
             "$NOTES"|"$REJECTED"|"$COMMITS"|"$TECHNIQUES"|"$TECHNIQUES"/*|"$DECISIONS"|"$DECISIONS"/*|"$STATE"/project.md)
                 deny "the loop's memory is rewritten, added to or corrected, never deleted; a technique that proved wrong is corrected in place." ;;
         esac
