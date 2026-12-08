@@ -72,4 +72,15 @@ for f in "$home/.local/share/recently-used.xbel" "${XDG_DATA_HOME:+$XDG_DATA_HOM
     fd=$((fd - 1))
 done
 
+# No run reaches the GPU either. Each Xvfb opened the NVIDIA render node
+# (/dev/dri/renderD128, libnvidia-allocator), and a GTK window without
+# GSK_RENDERER=cairo took Vulkan on the card; a GPU firmware fault (Xid 62,
+# "PMU halted") during a mutant run on 2026-12-05 took the display down
+# until a hard reset. Hidden, Xvfb, Mesa and GTK render in software.
+[ -d /dev/dri ] && args+=(--tmpfs /dev/dri)
+for n in /dev/nvidia*; do
+    [ -c "$n" ] && args+=(--ro-bind /dev/null "$n")
+done
+[ -d /dev/nvidia-caps ] && args+=(--tmpfs /dev/nvidia-caps)
+
 exec bwrap "${args[@]}" --die-with-parent -- "$@"
