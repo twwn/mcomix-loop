@@ -672,7 +672,17 @@ commits=0 noted=""
 # Split on command separators and substitutions; inspect every segment.
 nl=$'\n'
 split=${flat//&&/$nl}; split=${split//||/$nl}; split=${split//;/$nl}; split=${split//|/$nl}
-split=${split//\$(/$nl}; split=${split//\`/$nl}; split=${split//(/$nl}; split=${split//)/$nl}
+# What follows a `)`, or the `(` of a call such as `open(` in a script on -c,
+# goes on with the arguments of the command around it, not a command of its
+# own: its first word is marked ($cont), so that a path there, such as
+# `diff <(git show ...) STATE/x.py`, is not read as a script being run. The
+# rules over every word still apply to it.
+cont=$'\001'
+re_call='([]A-Za-z0-9_.\\])\('        # a name, an index or a backslash before it
+while [[ "$split" =~ $re_call ]]; do
+    split=${split/"${BASH_REMATCH[0]}"/"${BASH_REMATCH[1]}"$nl$cont}
+done
+split=${split//\$(/$nl}; split=${split//\`/$nl}; split=${split//(/$nl}; split=${split//)/$nl$cont}
 mapfile -t segs <<< "$split"
 outer_timeout=0
 has "${segs[0]}" '(^|[[:space:]])timeout[[:space:]].*[[:space:]](sh|bash|dash|zsh)[[:space:]]+(-[a-z]*c)' && outer_timeout=1
@@ -708,6 +718,8 @@ imports_mcomix() {   # code (what a run takes on -c or stdin) | script (one the 
 }
 unsealed="this runs the code under test, and that goes through $SEALED, which hides the user's real MComix data, configuration and cache from it: tests the loop wrote and ran once replaced the user's bookmarks, from Python, where this guard cannot see. Prefix the command: '$SEALED env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -d -s \"-screen 0 1280x1024x24\" timeout -k 5 60 python3 ...'. Sealed: the suite, a probe, any script under $STATE, mutmut, MComix and Wine; gates.sh seals its own runs."
 for seg in "${segs[@]}"; do
+    in_args=0
+    [[ "$seg" == "$cont"* ]] && { in_args=1; seg=${seg#"$cont"}; }
     # Words as the shell passes them on, quotes removed: `bash -c 'git push'`
     # runs git, and `git add '*'` stages everything.
     # shellcheck disable=SC2206
@@ -744,7 +756,7 @@ for seg in "${segs[@]}"; do
         has "$seg" "$re_nowayland" && outer_nowayland=1
     fi
     has "$seg" "$re_sealed_c" && outer_sealed=1
-    for ((i = 0; i < ${#toks[@]}; i++)); do
+    for ((i = in_args ? ${#toks[@]} : 0; i < ${#toks[@]}; i++)); do
         t=${toks[i]//[\"\']/}
         case "$t" in
             [A-Za-z_]*=*)
