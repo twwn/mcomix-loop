@@ -149,6 +149,7 @@ At the first wakeup:
 - **`scripts/sealed.sh`** – runs a command with MComix's real data, configuration and cache folders hidden behind empty tmpfs mounts, and the recent-files list read-only and empty. `gates.sh` runs every pytest through it, and the loop its probes.
 - **Exported trees** – `gates.sh --export` measures a clean `git archive`. Exports share one mypy cache, so mypy takes a second there, not half a minute.
 - **Worktrees** – `gates.sh --tree` keeps the logs of a tree other than the checkout in `state/scratch/logs/<tree>/`, so gates can be started at once in two worktrees; their suites take turns. Exports cannot: each new one removes the last.
+- **A second session** – a second loop session on the same checkout keeps its logs and its stamp for the Stop hook in `state/scratch/logs/session-<id>/`, while the other session's gates ran within `GATE_SESSION_MINUTES` (120).
 - **`guard.sh`** – PreToolUse hook. It enforces the never-rules. It notes each commit the loop makes, to know its own later.
 - **`subagent-guard.sh`** – PreToolUse hook from your settings. It runs `guard.sh` for the subagents of a loop session, which it knows by the mark `guard.sh` leaves in `state/scratch/sessions/`. In any other session it does nothing.
 - **`stop-check.sh`** – Stop hook. It keeps a turn going while the gates ran after the notes were last written, or while the bundle is broken. It counts only its own session's gate runs. It never holds back a session outside a checkout.

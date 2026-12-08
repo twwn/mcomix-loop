@@ -538,6 +538,7 @@ All of them, before every commit, by one command:
 [--tree <dir>] [--export[=<rev>]] [--fresh]`. It prints one line per gate
 and leaves the full logs in `SCRATCH/pytest.txt`, `flake8.txt` and
 `mypy.txt` (for a `--tree` other than the checkout, in `SCRATCH/logs/<tree>/`;
+for a second loop session on the checkout, in `SCRATCH/logs/session-<id>/`;
 its last line names the directory); `deprecations` lists the
 `DeprecationWarning` names the last suite run reached. What it runs, for
 probes that need a variant:

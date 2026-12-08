@@ -20,8 +20,9 @@
 # Exit 0 when every gate passed, 1 otherwise, 2 on a usage error.
 # Full logs: <skill>/state/scratch/{pytest,flake8,mypy}.txt; for a --tree other
 # than the checkout, <skill>/state/scratch/logs/<tree>/, so that gates running
-# at once in two worktrees (subagents of a campaign) keep their logs apart. The
-# last line names the directory.
+# at once in two worktrees (subagents of a campaign) keep their logs apart; for
+# a second loop session on the same checkout, <skill>/state/scratch/logs/session-<id>/
+# (below). The last line names the directory.
 #
 # A tree under the scratch or export directory shares one mypy cache,
 # <skill>/state/scratch/mypy-cache. An export is new every time, and mypy
@@ -96,6 +97,23 @@ if [ -z "$export_rev" ]; then
         name=${tree#"$REPO"/.claude/worktrees/}; name=${name#"$SCRATCH"/}; name=${name#/}
         logs=$SCRATCH/logs/${name//\//_}
         mkdir -p "$logs"
+    fi
+fi
+
+# A second loop session on the same checkout is allowed (a ruling), and keeps
+# its gate logs and its stamp for the Stop hook apart from the first's: while
+# another session's stamp is younger than GATE_SESSION_MINUTES (120), this
+# session's go to SCRATCH/logs/session-<id>/. Past that, the other session is
+# taken to be gone, and this one writes where the checkout's logs are.
+stamp=$SCRATCH/gates.stamp
+sid=${CLAUDE_CODE_SESSION_ID:-}
+if [ "$logs" = "$SCRATCH" ] && [ -n "$sid" ] && [ -e "$stamp" ]; then
+    IFS=$'\t' read -r other _ < "$stamp"
+    if [ -n "$other" ] && [ "$other" != "$sid" ] \
+        && [ -n "$(find "$stamp" -mmin -"${GATE_SESSION_MINUTES:-120}" 2>/dev/null)" ]; then
+        logs=$SCRATCH/logs/session-${sid//[!A-Za-z0-9_-]/_}
+        mkdir -p "$logs"
+        stamp=$logs/gates.stamp
     fi
 fi
 
@@ -208,8 +226,8 @@ case "$tree" in "$SCRATCH"/*|"$EXPORT_DIR"/*) mypy_cache=(--cache-dir "$SCRATCH/
 # Stamp for the Stop hook: the gates ran now, in this session, for this
 # checkout; LOOP_NOTES must be newer by the end of the iteration. Reset the
 # hook's block counter for this run.
-printf '%s\t%s\n' "${CLAUDE_CODE_SESSION_ID:-}" "$REPO" > "$SCRATCH/gates.stamp"
-rm -f "$SCRATCH/stop-blocks"
+printf '%s\t%s\n' "$sid" "$REPO" > "$stamp"
+rm -f "${stamp%/*}/stop-blocks"
 
 status=0
 

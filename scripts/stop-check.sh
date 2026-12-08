@@ -15,7 +15,6 @@
 set -u
 case "$0" in */*) . "${0%/*}/paths.sh" ;; *) . ./paths.sh ;; esac
 STAMP=$SCRATCH/gates.stamp
-COUNTER=$SCRATCH/stop-blocks
 CHECKED=$SCRATCH/okf-checked
 
 if command -v jq >/dev/null 2>&1; then
@@ -57,6 +56,16 @@ if [ -n "$changed" ]; then
     fi
 fi
 
+# A second loop session on this checkout stamps under SCRATCH/logs/session-<id>/
+# (gates.sh); its own stamp is the one to read, unless it has since run the
+# gates where the checkout's logs are.
+own=$SCRATCH/logs/session-${session//[!A-Za-z0-9_-]/_}/gates.stamp
+if [ -n "$session" ] && [ -e "$own" ]; then
+    main_session=""
+    [ -e "$STAMP" ] && IFS=$'\t' read -r main_session _ < "$STAMP"
+    { [ "$main_session" = "$session" ] && [ "$STAMP" -nt "$own" ]; } || STAMP=$own
+fi
+COUNTER=${STAMP%/*}/stop-blocks
 [ -e "$STAMP" ] || exit 0                       # no gate run this iteration: nothing to check
 # Whose gate run: the session gates.sh ran in (the Bash tool passes it
 # CLAUDE_CODE_SESSION_ID) and the checkout. A stamp without them (an older
