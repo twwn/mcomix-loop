@@ -93,10 +93,12 @@
 * [Labels and messages end with the ellipsis character](2026-12-05-labels-and-messages-end-with-the-ellipsis.md) - unconfirmed
 * [The main window offers all three space-saving commands for the open book](2026-12-05-the-main-window-offers-all-three-space-saving.md) - unconfirmed
 * [Repack as ZIP keeps empty folders and comments of a ZIP, by a preference](2026-12-06-repack-as-zip-keeps-empty-folders-and-comments.md) - unconfirmed
+* [File dialogs: the desktop's for saving and folders, MComix's own browser for Open and Add books](2026-12-09-file-dialogs-the-desktop-s-for-saving-and.md) - unconfirmed
+* [The library's stored covers stay in the data folder](2026-12-09-the-library-s-stored-covers-stay-in-the-data.md) - unconfirmed
 
 ## How this installation works
 
-* [The wip/file-browser branch stays out of the release](2026-09-14-wip-file-browser-stays-out-of-the-release.md) - confirmed
+* [The wip/file-browser branch stays out of the release](2026-09-14-wip-file-browser-stays-out-of-the-release.md) - confirmed, replaced
 * [No trailers on commits](2026-09-21-no-trailers-on-commits.md) - unconfirmed
 * [The user installs MComix by hand](2026-09-21-the-user-installs-mcomix-by-hand.md) - unconfirmed
 * [A second loop session is not usually intended](2026-09-24-a-second-loop-session-is-not-usually-intended.md) - unconfirmed
@@ -125,3 +127,7 @@
 * [The ChangeLog lists only what the previous release's users can notice](2026-11-30-the-changelog-lists-only-what-the-previous.md) - unconfirmed
 * [Release notes fold the speed-ups, Windows changes and fixes](2026-12-01-release-notes-fold-the-speed-ups-windows.md) - unconfirmed
 * [Program code before test-only work](2026-12-05-program-code-before-test-only-work.md) - unconfirmed
+* [Contributor pull requests are finished on their own branch and squash-merged on GitHub](2026-12-08-contributor-pull-requests-are-finished-on-their.md) - unconfirmed
+* [The file-browser migration is a campaign done anew on main](2026-12-08-the-file-browser-migration-is-a-campaign-done.md) - unconfirmed, replaced
+* [A campaign's plan or a new design is drafted first, then checked against prior art](2026-12-09-a-campaign-s-plan-or-a-new-design-is-drafted.md) - unconfirmed
+* [Prior art is read before a campaign's plan or a new design, as evidence, not as a template](2026-12-09-prior-art-is-read-before-a-campaign-s-plan-or-a.md) - unconfirmed, replaced

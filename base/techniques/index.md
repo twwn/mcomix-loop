@@ -48,6 +48,7 @@
 * [GTK reference counts, from Python](gtk-reference-counts-from-python.md)
 * [GTK's own documentation, offline](gtk-s-own-documentation-offline.md)
 * [GTK's renderer under Xvfb](gtk-s-renderer-under-xvfb.md)
+* [A GTK4 file list of our own: DirectoryList, ColumnView and their traps](gtk4-file-list-of-our-own-directorylist-columnview-traps.md)
 * [HiDPI: GDK_SCALE=2 under Xvfb gives a surface of scale 2](hidpi-gdk-scale-under-xvfb.md)
 * [Icons](icons.md)
 * [Listeners that outlive what they belong to](listeners-that-outlive-what-they-belong-to.md)
