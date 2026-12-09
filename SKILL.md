@@ -240,7 +240,9 @@ concept: a net, not the plan.
    pushed. Where it has diverged, or the tree is not clean, `BRANCH` is the
    user's to settle: commit nothing on it, work in a `loop/*` worktree made
    from `origin/<BRANCH>` (as "Campaigns" makes a stream's), and ask under
-   `Questions for the user`.
+   `Questions for the user`. A pull request squash-merged on GitHub is the
+   usual cause: "Contributor pull requests" says how the unpushed commits
+   are replayed.
 
 4. **Verify the last iteration.** Run `gates.sh pytest`. On the tree the
    last iteration gated it does not run again: it prints that pass, marked
@@ -345,7 +347,8 @@ does not save, `SCRATCH/iteration.txt` already holds.
 The guard (`scripts/guard.sh`, a PreToolUse hook for this session) refuses
 what has gone wrong before - stash, push, amending anything but its own
 message, staging what you did not name, discarding or checking out what is
-the user's, rewriting history or the bundle, the user's real data, a gate
+the user's, rewriting history (a rebase but of the loop's own unpushed
+`loop/*` branch in its worktree) or the bundle, the user's real data, a gate
 without `timeout`, MComix or Wine outside Xvfb, background commands, anything
 that writes to GitHub
 (`gh` reads: list and view, `attestation verify`, `api` GET, `api graphql` with
@@ -709,6 +712,46 @@ every write made alone.
 - **A question in Discussions** is the user's to answer; the loop cannot
   post there. One that shows a bug or a gap in `docs/` is a lead.
 
+## Contributor pull requests
+
+A pull request from someone else that needs changes is finished on its own
+branch and squash-merged on GitHub, so that its author stays the author
+(ruling 2026-12-08); nothing of it is re-applied on `BRANCH` as a commit of
+the loop's. The loop does the work, the user the writes:
+
+- **Read it before running it.** Auto mode refused gating a contributor's
+  code nobody had read (`gates.sh --export=pr/<N>`). Review the diff
+  statically first; the gates then run on the loop's fix-up worktree.
+- **Fix-ups go on a branch of the loop's** from the PR's head:
+  `git fetch origin pull/<N>/head:pr/<N>`, then `git worktree add -b
+  loop/pr<N> .claude/worktrees/pr<N> pr/<N>`. One commit per finding or
+  group of findings, every review finding addressed, gated there
+  (`gates.sh --tree .claude/worktrees/pr<N>`).
+- **A head that moves** under the fix-ups (the contributor pushed again) is
+  followed by rebasing them onto it: `git -C .claude/worktrees/pr<N> rebase
+  --onto <new head> <old head>`, then the gates again. Nothing is ever
+  force-pushed.
+- **The writes are the user's**, under `Questions for the user` as commands
+  ready to run, since the guard refuses `git push` and `gh pr` writes. Where
+  `gh pr view <N> --repo <repo> --json
+  maintainerCanModify,headRepository,headRepositoryOwner,headRefName` allows
+  maintainer edits: `git push --no-follow-tags <head repo URL>
+  loop/pr<N>:<headRefName>` (a fast-forward of the PR's branch;
+  `--no-follow-tags` because a `push.followTags` setting sent tags that the
+  fork refused); the review as a file for `gh pr comment <N> --repo <repo>
+  --body-file <file>`; and, once the PR's CI is green, `gh pr merge <N>
+  --repo <repo> --squash --subject <subject> --body-file <file>`, the
+  message written as for a commit of the loop's.
+- **After the merge** `BRANCH`, if it holds unpushed commits, has diverged
+  from `origin/<BRANCH>` (step 3 of "Start of every iteration"). Replay
+  them onto it in a worktree: `git worktree add -b loop/onto-<short>
+  .claude/worktrees/onto-<short> BRANCH`, `git -C
+  .claude/worktrees/onto-<short> rebase origin/<BRANCH>`, regenerating
+  catalogues rather than merging their conflicts, then the gates there.
+  The user resets `BRANCH` to it (`git reset --keep loop/onto-<short>`,
+  with `BRANCH` checked out and clean) and pushes; until then the loop
+  commits only on `loop/onto-<short>`.
+
 ## Evidence standards
 
 **Measure, don't guess.** Benchmark before calling something slow and after
@@ -799,7 +842,12 @@ request's title**, and read again before the worktree is opened: of four
 upstream requests sized Campaign by their titles, one was built already and
 two partly. What is there is closed with a test that holds it, what is left
 is sized anew, and only work still too large for one commit gets a worktree
-(the technique "Upstream SourceForge tickets: reading them"). **It is
+(the technique "Upstream SourceForge tickets: reading them"). **The plan
+is drafted first** from MComix's needs and the code, written down, and only
+then checked against prior art, as the 2026-12-09 ruling says: the plan
+names where the two agree, what it took, and where it keeps its own idea
+and why. The file-browser plan changed course this way, from copying the
+whole of GTK's chooser to the split the user ruled on. **It is
 carried in a worktree of its own**,
 because loose files in `REPO` have been swallowed by the user's amends; it
 lives under `.claude/worktrees/`, which `.git/info/exclude` hides:
@@ -824,6 +872,11 @@ git worktree remove .claude/worktrees/campaign && git branch -D loop/<campaign>
 
 If the merge meets the user's changes to the same lines, resolve in their
 favour and run the gates again. Never rebase or amend anything of theirs.
+The guard allows a rebase only of a `loop/*` branch checked out in its own
+worktree under `.claude/worktrees/` that no remote branch contains, and
+never with `-i`, `--exec` or `--update-refs`. A conflict resolved, it goes
+on with `git -c core.editor=true -C <worktree> rebase --continue`, which
+keeps each message without opening an editor.
 
 Work one campaign at a time and pick nothing else while it is open. Fan work
 out to subagents only where the units are independent — modules that do not

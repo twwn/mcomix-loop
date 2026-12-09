@@ -48,7 +48,6 @@ fi
 
 REPO=$(resolve_repo "${cwd:-}") \
     || deny "this session's working directory is not an MComix checkout (mcomix/, test/, mcomix/constants.py); the loop only runs from inside one. Start claude there. To work on the skill itself, start a session without /mcomix-loop."
-CAMPAIGN=$REPO/.claude/worktrees/campaign
 # Where a git command without -C runs: the checkout, or the worktree a subagent
 # was started in. Not cwd as such: the main thread's can drift into state/.
 case "${cwd:-}" in
@@ -425,8 +424,9 @@ check_git() {   # $@: the tokens after 'git'; $flat is in scope
         clean)
             deny "git clean deletes other people's untracked files." ;;
         rebase)
-            has "$args" ' (-i|--interactive|--root) ' && deny "no interactive or root rebase."
-            [[ "$flat" == *".claude/worktrees/campaign"* ]] || deny "git rebase only in the campaign worktree ($CAMPAIGN); nothing of the user's is rebased." ;;
+            check_rebase "$@" ;;
+        pull)
+            deny "git pull merges or rebases BRANCH unchecked. Fetch, then fast-forward with 'git merge --ff-only origin/<BRANCH>' as state.sh prints it." ;;
         merge)
             if [[ "$args" == *" --ff-only "* ]]; then
                 check_ff "$@"
@@ -506,6 +506,45 @@ check_git() {   # $@: the tokens after 'git'; $flat is in scope
                 esac
             done ;;
     esac
+    return 0
+}
+
+# A rebase rewrites a branch, so only the loop's own unpushed one: a loop/*
+# branch checked out in a worktree of its own under .claude/worktrees/, whose
+# HEAD no remote branch contains. That covers a campaign, a contributor's pull
+# request whose head moved under the loop's fix-ups (rebase --onto), and main's
+# unpushed commits replayed onto origin/main after a squash-merge on GitHub.
+# Main and anything pushed stay as they are.
+check_rebase() {   # $@: the tokens after 'rebase'
+    local args=" $* " target=${git_dir:-$HERE} branch gd
+    local own="git rebase: only the loop's own unpushed branch is rebased, a loop/* branch checked out in a worktree of its own: 'git -C $REPO/.claude/worktrees/<name> rebase [--onto <new base>] <upstream>'. Nothing of the user's is rebased"
+    has "$args" ' (-i|--interactive|--root|--edit-todo) ' && deny "no interactive or root rebase."
+    has "$args" ' (-x[^ ]*|--exec(=[^ ]*)?) ' && deny "git rebase --exec runs commands this guard does not see; run them after the rebase."
+    has "$args" ' --update-refs ' && deny "git rebase --update-refs moves other branches, BRANCH among them."
+    while [[ "$target" == */ ]]; do target=${target%/}; done
+    while [[ "$target" == *"/./"* ]]; do target=${target//\/.\//\/}; done
+    case "$target" in
+        "$REPO"/.claude/worktrees/*/*|*/../*) deny "$own ($target is not such a worktree)." ;;
+        "$REPO"/.claude/worktrees/?*) ;;
+        *) deny "$own ($target is not such a worktree)." ;;
+    esac
+    # Mid-rebase HEAD is detached, and git keeps the branch's name aside.
+    branch=$(git -C "$target" symbolic-ref -q HEAD 2>/dev/null) || {
+        gd=$(git -C "$target" rev-parse --absolute-git-dir 2>/dev/null)
+        branch=$(cat "$gd/rebase-merge/head-name" "$gd/rebase-apply/head-name" 2>/dev/null | head -1)
+    }
+    case "$branch" in
+        refs/heads/loop/?*) ;;
+        *) deny "$own (${target#"$REPO"/} has ${branch:-no branch} checked out)." ;;
+    esac
+    if ! has "$args" ' (--continue|--abort|--skip|--quit|--show-current-patch) '; then
+        [ -z "$(git -C "$target" branch -r --contains HEAD 2>/dev/null)" ] \
+            || deny "$own: ${branch#refs/heads/} is on GitHub already, and pushed history is never rewritten."
+        # rebase.updateRefs set by the user would move BRANCH when its tip lies in the range.
+        [ "$(git -C "$target" config --bool --get rebase.updateRefs 2>/dev/null)" = true ] \
+            && ! has "$args" ' --no-update-refs ' \
+            && deny "git rebase: this repository sets rebase.updateRefs, which moves other branches, BRANCH among them; add --no-update-refs."
+    fi
     return 0
 }
 
