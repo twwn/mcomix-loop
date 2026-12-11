@@ -66,6 +66,36 @@ usage() {
 AT_RESERVE=""
 if [ "${1:-}" = usage ]; then usage; exit 0; fi
 
+# Claude Code shows a Bash result whole only up to bashOutputMaxChars (30,000
+# characters by default; the smallest of this output that overflowed, from
+# 2026-11-17 to 12-04, was 30,508). Past it the loop gets a 2 KB preview and a
+# file, and of four such wakeups checked, one went on without reading the file.
+# So the output is held back and goes out at the end, with the notes in it only
+# if the whole still fits.
+NOTES_MARK='@@ LOOP_NOTES @@'
+notes_body() { awk 'NR == 1 && /^---$/ { fm = 1; next } fm && /^---$/ { fm = 0; next } !fm' "$NOTES"; }
+flush() {
+    exec 1>&3 2>&4 3>&- 4>&-
+    if ! grep -qxF "$NOTES_MARK" "$HELD"; then cat "$HELD"; rm -f "$HELD"; return; fi
+    local size rest over=""
+    size=$(notes_body | wc -m)
+    [ "$size" -gt "$NOTES_TARGET" ] && over="(LOOP_NOTES is $size characters, over its target of $NOTES_TARGET. When you next write it, move what will stay true to DECISIONS, REJECTED or LOOP_TECHNIQUES and what is done to git log, as SKILL.md's \"Handoff: LOOP_NOTES\" says; never drop information to meet the target.)"
+    rest=$(( $(grep -vxF "$NOTES_MARK" "$HELD" | wc -m) + ${#over} ))
+    sed "/^$NOTES_MARK\$/,\$d" "$HELD"
+    if [ $((rest + size)) -le "$BASH_INLINE" ]; then
+        notes_body
+    else
+        echo "Not printed: with the notes this output would pass $BASH_INLINE characters, and the Bash tool would cut all of it to a 2 KB preview. Read $NOTES whole with the Read tool before anything else."
+    fi
+    [ -n "$over" ] && echo "$over"
+    sed "1,/^$NOTES_MARK\$/d" "$HELD"
+    rm -f "$HELD"
+}
+find "$SCRATCH" -maxdepth 1 -name 'state-output.*' -mmin +60 -delete 2>/dev/null   # left by a run that was killed
+HELD=$(mktemp "$SCRATCH/state-output.XXXXXX") || exit 2
+exec 3>&1 4>&2 >"$HELD" 2>&1
+trap flush EXIT
+
 echo "== repo: $REPO on branch $(g symbolic-ref --short -q HEAD || echo "(detached at $(g rev-parse --short HEAD))") =="
 echo "== state: $STATE (workers $WORKERS; timeouts $T_PYTEST/$T_FLAKE8/$T_MYPY s) =="
 echo "== usage =="
@@ -259,11 +289,7 @@ fi
 
 echo "== LOOP_NOTES =="
 if [ -e "$NOTES" ]; then
-    awk 'NR == 1 && /^---$/ { fm = 1; next } fm && /^---$/ { fm = 0; next } !fm' "$NOTES"
-    # Printed whole at every wakeup: past about 25,000 characters this output
-    # outgrows the Bash tool, which then shows a 2 KB preview (2026-12-04, at 26,283).
-    size=$(wc -m < "$NOTES")
-    [ "$size" -gt "$NOTES_CAP" ] && echo "(LOOP_NOTES is $size characters, over its cap of $NOTES_CAP: cut it down when you next write it, as SKILL.md's \"Handoff: LOOP_NOTES\" says)"
+    echo "$NOTES_MARK"   # flush puts the notes here, or says to Read them
 else echo "MISSING (fresh chain: baseline the gates on a clean tree, write the file from scratch at the end)"; fi
 
 echo "== LOOP_TECHNIQUES: $TECHNIQUES/<name>.md =="

@@ -73,7 +73,7 @@ the lenses from here.
    under `Questions for the user`. What does not survive goes to `REJECTED` as
    you find it, saying what you saw, so that no later sweep reports it again.
    A probe that proved itself goes to `STATE/probes`, with a technique. When the
-   survivors would push the notes past their cap, the rest wait in
+   survivors would push the notes past their target, the rest wait in
    `SCRATCH/sweep-backlog.md`, which the notes name.
 
    A scout's survivor is a lead, ranked below the bugs, only if it is Small or

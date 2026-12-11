@@ -47,8 +47,8 @@ paragraph or list entry, never hard-wrapped: an Edit then matches the text
 as it is.
 
 - `LOOP_NOTES` = `STATE/notes.md` (`type: Iteration Notes`) — the previous
-  iteration's handoff: state, leads, open questions. Capped, rewritten every
-  iteration, frontmatter kept.
+  iteration's handoff: state, leads, open questions. Kept short, rewritten
+  every iteration, frontmatter kept.
 - `LOOP_TECHNIQUES` = `STATE/techniques/<name>.md`, one `type: Technique`
   concept each: how to measure and test this code base (rules in "Handoff:
   `LOOP_TECHNIQUES`"). `state.sh` lists the names; `[sources changed]`
@@ -95,8 +95,12 @@ as it is.
 - `STATE/probes/` — probes that proved themselves, under the names the
   techniques give them. One named but missing (`state.sh` lists them) is
   rebuilt from its description when needed; not a prompt correction.
-- `SCRATCH` = `STATE/scratch/` — gate logs, exports, `iteration.txt`; what
-  one iteration needs, outside the bundle, not preserved.
+- `SCRATCH` = `STATE/scratch/` — gate logs, exports, `iteration.txt`, and
+  what the notes name there: a campaign's git bundle, lists too long for the
+  notes (a review's findings, a sweep's backlog). Outside the OKF bundle and
+  never published into `base/`, so another installation starts without it.
+  What the notes name stays until its lead is done; the rest serves one
+  iteration.
 - `STATE/project.md` (`type: Installation`) and `STATE/config.sh` are the
   user's: the facts of this installation and the loop's settings. Read,
   never edit; a ruling goes to `DECISIONS`, and nothing waits on the user
@@ -473,10 +477,16 @@ to the installed tool once there is one.
 
 ## Handoff: `LOOP_NOTES`
 
-Rewrite it before you finish, under about 10,000 characters: `state.sh`
-prints it whole at every wakeup and says when it is over, and past about
-25,000 its output overflows the Bash tool, which then shows a 2 KB preview.
-It is a working note, not a changelog — `git log` is the changelog.
+Rewrite it before you finish, aiming at about 10,000 characters: `state.sh`
+prints it at every wakeup, so each character is paid for again at each one,
+and it says when the note is over. The 10,000 is a target, not a cap: never
+drop information to meet it, since what took a review or a measurement
+costs far more to get again than the note costs to carry. Over the target,
+move out what has a home elsewhere (below) and keep the rest. When the note
+would push `state.sh`'s output past what the Bash tool shows whole
+(`bashOutputMaxChars`, 30,000 characters by default), `state.sh` leaves it
+out and says to Read it. It is a working note, not a changelog — `git log`
+is the changelog.
 Sections, in this order:
 
 ```markdown
@@ -505,9 +515,10 @@ Sections, in this order:
 
 The file keeps its frontmatter (`type: Iteration Notes`). A ruling goes to
 `DECISIONS` and a dead end to `REJECTED` as they happen,
-not here. When a section would push the note past its cap, its durable half
-belongs in one of those or `LOOP_TECHNIQUES`, and its settled half in `git
-log`. Never drop a question the user has not answered.
+not here. When a section would push the note past its target, its durable
+half belongs in one of those or `LOOP_TECHNIQUES`, its settled half in `git
+log`, and a long list of leads in a `SCRATCH` file the note names. Never drop
+a question the user has not answered.
 
 ## Handoff: `LOOP_TECHNIQUES`
 
@@ -531,8 +542,8 @@ standing for whoever reads only it. Never delete or overwrite a concept
 `[title](<name>.md)`. Read the relevant concept before writing a probe or a
 benchmark. It holds how to measure and test, not what was decided
 (`DECISIONS`), what was examined and left alone (`REJECTED`), or facts about
-the installation (`STATE/project.md`). Do not prune it to save space: the cap
-on `LOOP_NOTES` is exactly why it exists.
+the installation (`STATE/project.md`). Do not prune it to save space: the
+target for `LOOP_NOTES` is exactly why it exists.
 
 ## Verification gates
 

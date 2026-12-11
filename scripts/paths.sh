@@ -42,7 +42,9 @@ SWEEP=$SCRATCH/sweep
 SWEEPS=$STATE/sweeps.log
 USAGE=$SCRATCH/usage
 OKF="python3 -S $SKILL_DIR/scripts/okf.py"   # -S: stdlib only, and site's start-up is two thirds of its run
-NOTES_CAP=10000    # characters of LOOP_NOTES; state.sh prints it whole at every wakeup and says when it is over
+NOTES_TARGET=10000 # characters of LOOP_NOTES that state.sh prints at every wakeup; a target, not a cap: it says when the note is over
+BASH_INLINE=28000  # characters of state.sh's output, the notes included: Claude Code shows a Bash result whole only up to
+                   # bashOutputMaxChars (30,000 by default), so past this state.sh leaves the notes out and says to Read them
 
 # Per-installation settings, overridable in $STATE/config.sh (seeded from
 # base/config.sh; the guard treats that file as the user's, not the loop's).
