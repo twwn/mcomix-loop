@@ -1,0 +1,14 @@
+---
+type: Technique
+title: "Git packs: the catalogues share one basename, so a default repack pairs the wrong deltas"
+tags: [text]
+sources:
+  - { resource: "repo:mcomix/messages/mcomix.pot" }
+generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-12T21:30:00Z" }
+---
+
+- (at 5b4cf3fc) **Measure the repository's size on a fresh repack of `main`, by file kind**: `git clone -q --no-local --single-branch --branch main --bare <REPO> <scratch>/clone.git`, then `git -C <scratch>/clone.git repack -adfq`, then `git rev-list --objects main | git cat-file --batch-check='%(objecttype) %(objectsize:disk) %(rest)'`, summed by extension in awk. The checkout's own `.git` is no measure: loose objects (86 MB at 5b4cf3fc) are whole zlib files, and the `archive/*` tags add pre-curation history.
+- **All 48 catalogues end in `LC_MESSAGES/mcomix.po` or `.mo`, and git's default delta search groups objects by a hash of the path's end.** It deltas one language against another of similar size instead of against its own previous version. A default repack of `main` gave 174.6 MB, with the catalogues at 91% of it. `--path-walk --window=250 --depth=50` (git 2.49 or later) gave 58.8 MB; `--no-write-bitmap-index --name-hash-version=2` gave 63.3 MB (in a bare repository `--name-hash-version=2` needs the bitmap off, or git warns and falls back); `--window=250 --depth=50` gave 66.9 MB.
+- **Even packed well, `.mo` costs five times what `.po` does** (36.5 MB against 7.5 MB at 5b4cf3fc): a `.mo`'s two offset tables, 16 bytes per message, shift whenever one string changes length. `msgfmt --no-hash` saves only 18% of that history. Dropping the `#:` references from the `.po` (`msgcat --no-location`) cuts the `.po` history by 60–70%, since line numbers are what change. The probe `STATE/probes/catalogue_history_packs.sh <empty work dir>` rebuilds six languages' history once per variant and prints each variant's pack size. It took about 5 minutes for 336 commits.
+- zsh does not split an unquoted `$opts` into words: a loop over option strings for `git repack` needs `${=opts}`.
+- (at 642e0389) **What a wheel installs, measured**: `python3 -m build --no-isolation --outdir <scratch>/dist <tree>` (no network: setuptools from the machine), then `pip install --no-deps --no-index --target <scratch>/inst <wheel>` and `du -sb` of its folders. Every folder under mcomix/messages has an `__init__.py`, so `packages.find` makes each a package of its own, and `exclude-package-data` takes the key `"*"`; keyed `mcomix` it excluded nothing and the wheel shipped 4.5 MB of .po and .pot. Before 642e0389 an installed mcomix/ was 17.7 MB, 6.9 MB of it catalogues and 8 MB __pycache__; after d334e167 the catalogues are 24 mcomix.mo.xz, 664,220 bytes. Compressors over the 24 compiled catalogues: zlib 9 0.81 MB, bz2 0.75, zstd 19 0.71 (Python 3.14 only), xz 9e 0.66, all 24 in one xz 0.35 MB but 9.5 ms to unpack at each start.

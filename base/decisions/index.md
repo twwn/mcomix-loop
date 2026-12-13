@@ -75,7 +75,7 @@
 * [The shrink ticks books by the share of the book they save](2026-11-28-the-shrink-ticks-books-by-the-share-of-the-book.md) - unconfirmed
 * [The space-saving commands chain through ticks in their confirmations](2026-11-28-the-space-saving-commands-chain-through-ticks.md) - unconfirmed
 * [Videos in archives are not played](2026-11-28-videos-in-archives-are-not-played.md) - unconfirmed
-* [A move onto a taken name offers Rename beside Replace](2026-11-29-a-move-onto-a-taken-name-offers-rename-beside.md) - unconfirmed
+* [A move onto a taken name offers Rename beside Replace](2026-11-29-a-move-onto-a-taken-name-offers-rename-beside.md) - unconfirmed, replaced
 * [PDF support installs pymupdf-lite, not the PyMuPDF distribution](2026-11-30-pdf-support-installs-pymupdf-lite-not-the.md) - unconfirmed
 * [Save As in the archive editor replaces the book with its ZIP under Always a ZIP](2026-11-30-save-as-in-the-archive-editor-replaces-the-book.md) - unconfirmed
 * [A saved archive can keep the original's dates](2026-12-03-a-saved-archive-can-keep-the-original-s-dates.md) - unconfirmed
@@ -95,6 +95,19 @@
 * [Repack as ZIP keeps empty folders and comments of a ZIP, by a preference](2026-12-06-repack-as-zip-keeps-empty-folders-and-comments.md) - unconfirmed
 * [File dialogs: the desktop's for saving and folders, MComix's own browser for Open and Add books](2026-12-09-file-dialogs-the-desktop-s-for-saving-and.md) - unconfirmed
 * [The library's stored covers stay in the data folder](2026-12-09-the-library-s-stored-covers-stay-in-the-data.md) - unconfirmed
+* [Printing offers a tab of MComix's own in GTK's print dialog, with a preview](2026-12-11-printing-offers-a-tab-of-mcomix-s-own-in-gtk-s.md) - unconfirmed, replaced
+* [The file chooser remembers its settings in GTK's own FileChooser settings where installed](2026-12-11-the-file-chooser-remembers-its-settings-in-gtk.md) - unconfirmed
+* [Title page alone applies to folders of images as well as archives](2026-12-11-title-page-alone-applies-to-folders-of-images.md) - unconfirmed
+* [Translations borrowed from GTK only for what GTK's file chooser itself shows](2026-12-11-translations-borrowed-from-gtk-only-for-what.md) - unconfirmed
+* [A move onto a taken name offers Rename beside Replace](2026-12-12-a-move-onto-a-taken-name-offers-rename-beside.md) - unconfirmed
+* [File browser: Rename, Delete and Move to Trash stay in the Open dialogs](2026-12-12-file-browser-rename-delete-and-move-to-trash.md) - unconfirmed
+* [File browser search: its own walk of the folders, no desktop file index](2026-12-12-file-browser-search-its-own-walk-of-the-folders.md) - unconfirmed
+* [Library: a read-only Folders section lists the watched folders](2026-12-12-library-a-read-only-folders-section-lists-the.md) - unconfirmed
+* [Library covers: the store and the drawn-cover cache are not compressed further](2026-12-12-library-covers-the-store-and-the-drawn-cover.md) - unconfirmed
+* [Printing: a Print window of MComix' own comes before the desktop's print dialog](2026-12-12-printing-a-print-window-of-mcomix-own-comes.md) - unconfirmed
+* [Shrink: pages grey in fact are stored as greyscale, by an option off by default](2026-12-12-shrink-pages-grey-in-fact-are-stored-as.md) - unconfirmed
+* [Shrink: WebP by default, AVIF as a choice where supported](2026-12-12-shrink-webp-by-default-avif-as-a-choice-where.md) - unconfirmed
+* [Dependency floors: the versions Ubuntu 24.04 LTS ships](2026-12-13-dependency-floors-the-versions-ubuntu-24-04-lts.md) - unconfirmed
 
 ## How this installation works
 
@@ -131,3 +144,9 @@
 * [The file-browser migration is a campaign done anew on main](2026-12-08-the-file-browser-migration-is-a-campaign-done.md) - unconfirmed, replaced
 * [A campaign's plan or a new design is drafted first, then checked against prior art](2026-12-09-a-campaign-s-plan-or-a-new-design-is-drafted.md) - unconfirmed
 * [Prior art is read before a campaign's plan or a new design, as evidence, not as a template](2026-12-09-prior-art-is-read-before-a-campaign-s-plan-or-a.md) - unconfirmed, replaced
+* [Compiled catalogues (.mo) are not committed](2026-12-12-compiled-catalogues-mo-are-not-committed.md) - unconfirmed
+* [Flathub: the manifest is written and submitted by the user](2026-12-12-flathub-the-manifest-is-written-and-submitted.md) - unconfirmed
+* [GitHub releases are not immutable](2026-12-12-github-releases-are-not-immutable.md) - unconfirmed
+* [The .po catalogues carry no source references](2026-12-12-the-po-catalogues-carry-no-source-references-2.md) - unconfirmed
+* [The .po catalogues carry no source references and no obsolete entries](2026-12-12-the-po-catalogues-carry-no-source-references.md) - unconfirmed, replaced
+* [Work waiting on a dependency floor raise is indexed](2026-12-12-work-waiting-on-a-dependency-floor-raise-is.md) - unconfirmed

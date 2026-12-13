@@ -1,6 +1,6 @@
 #!/bin/sh
 D=${DND_DIR:?}
-export PYTHONPATH=/tmp/mcomix-git NO_AT_BRIDGE=1 GTK_A11Y=none
+export PYTHONPATH=${PYTHONPATH:-$PWD} NO_AT_BRIDGE=1 GTK_A11Y=none
 python3 "$(dirname "$0")/dnd_side.py" receiver "$D/page.png" > "$D/receiver.txt" 2>&1 &
 R=$!
 python3 "$(dirname "$0")/dnd_side.py" sender "$D/page.png" > "$D/sender.txt" 2>&1 &
