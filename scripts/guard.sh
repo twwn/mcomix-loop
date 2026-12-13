@@ -807,7 +807,14 @@ for seg in "${segs[@]}"; do
                 continue ;;
             env|*/env) wrapper=env; continue ;;
             nice|*/nice) wrapper=nice; continue ;;
-            nohup|stdbuf|exec|command|time|dbus-run-session|*/dbus-run-session) wrapper=other; continue ;;
+            nohup|stdbuf|exec|command|time) wrapper=other; continue ;;
+            dbus-run-session|*/dbus-run-session)
+                # The bus daemon hands its environment to every service it
+                # starts: around xvfb-run, a print portal it started had the
+                # session's display, where its dialog could open.
+                { [ "$no_wayland" -eq 1 ] && { [ "$on_xvfb" -eq 1 ] || [ "$no_display" -eq 1 ]; }; } \
+                    || deny "dbus-run-session hands the session's display to every service its bus starts, and a print portal started that way could open on the user's screen. Put the bus inside Xvfb: 'env -u DISPLAY -u WAYLAND_DISPLAY xvfb-run -d -s \"-screen 0 1280x1024x24\" dbus-run-session -- timeout -k 5 60 python3 ...' (the technique \"Probes\")."
+                wrapper=other; continue ;;
             timeout|*/timeout) wrapper=timeout; has_timeout=1; continue ;;
             xvfb-run|*/xvfb-run) wrapper=xvfb-run; needs_timeout=1; on_xvfb=1; continue ;;
             sh|bash|dash|zsh|*/sh|*/bash|*/dash|*/zsh) wrapper=shell; continue ;;

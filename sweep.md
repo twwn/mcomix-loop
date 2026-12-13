@@ -317,11 +317,30 @@ Read first: `documentation-where-it-lives-and-what-checks-it.md`, `package-chann
 
 What holds on Linux and not on Windows, in code that runs there: an open file
 cannot be moved or replaced, drive letters and separators, names that differ only
-by case, a console window per subprocess, branches on the platform that no test
-here runs. Under Wine a probe is slow, so a chain of file:line that names the call
-and what Windows does with it may stand as `unproven`.
+by case, a console window per subprocess, a call that waits on the session bus,
+branches on the platform that no test here runs. Under Wine a probe is slow, and
+Wine answers on the bus where the Windows runner hung, so a chain of file:line
+that names the call and what Windows does with it may stand as `unproven`.
 
 Read first: `windows-what-the-tests-must-not-assume.md`, `windows-refuses-to-move-or-replace-an-open-file.md`, `the-windows-branches-of-portability-py-run-on.md`, `the-test-suite-under-wine.md`, `window-states-under-wine-fullscreen-maximize-and-when.md`.
+
+### simpler
+
+Code longer than what it does: a hand-written version of what the standard
+library, GLib or GTK at the floors in `docs/install.md`, or an MComix helper
+(`tools.py`, `widgets.py`) already does; a walk through a GTK widget's internal
+children; one state held in several flags or attributes that must agree; a
+nested main loop, or a chain of callbacks that one async call or action
+replaces. Copies of the same code are for `test_copies.py` and the refactor
+looks, not here, and a preferred style is taste. Here a lead's "what goes
+wrong" is what the code does by hand and the simpler form. Its evidence is a
+`git grep` or an `ast` walk that lists every place the simpler form replaces,
+the floor that form needs (one above `docs/install.md`'s is still a lead: name
+it), and the tests whose assertions pin what the code does, or that none do.
+Many leads of the first review of this kind fell once the code around them was
+read: read each place and its callers before you report it.
+
+Read first: `refactor-and-optimisation-looks-what-was-searched-and-how.md`, `writing-program-code-read-the-writing-code-section-first.md`, `pygobject-introspection-traps.md`, `gtk-s-own-documentation-offline.md`, `private-names-and-dead-code-ast-sweeps.md`.
 
 ## The feature lenses
 

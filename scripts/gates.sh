@@ -324,9 +324,9 @@ if [ -n "$run_pytest" ]; then
 
     # The touched test files run twice more, where the CI differs from this
     # machine. Most tests that passed here and failed in the CI failed under
-    # the oldest libraries MComix supports (the floors job: PyGObject 3.46
-    # cannot hand a render node to Python), or on a runner with four
-    # processors, where a worker thread had not answered yet.
+    # the oldest libraries MComix supports (the floors job: PyGObject 3.46,
+    # the floor then, could not hand a render node to Python), or on a runner
+    # with four processors, where a worker thread had not answered yet.
     #
     # At most GATE_CHUNK files go into one run, each run inside T_PYTEST: 33
     # window-test files were 76% through a single slow run when T_PYTEST killed

@@ -440,8 +440,11 @@ the user's screen, with the user's settings. Patch the launcher class in the
 module under test and read what it was called with. The session bus leaks
 the same way: MComix can take a name on it (`mcomix/single_instance.py`), so
 a probe or test that starts an MComix gives it a `dbus-daemon` of its own,
-named in that process's `DBUS_SESSION_BUS_ADDRESS`. The guard sees neither
-launcher nor bus; the technique "Probes" has both recipes.
+named in that process's `DBUS_SESSION_BUS_ADDRESS`. A bus started for a
+command goes inside `xvfb-run`, never around it: `dbus-run-session` hands its
+environment to every service the bus starts, and a print portal started that
+way had the session's display. The guard sees no launcher, and refuses
+`dbus-run-session` outside Xvfb; the technique "Probes" has the recipes.
 
 **Clean up what a test or probe starts.** A window left on screen is
 answered by the next test that looks for one. `MComixTest` fails the test that
@@ -624,7 +627,9 @@ with those tests, as the technique "The test suite under Wine" runs it (its
 set-up lives in `SCRATCH`; the technique rebuilds it). A Windows failure
 otherwise shows only in the CI, after the user has pushed. A Wine pass is
 not a Windows pass for a test that reads `/proc`, `/dev` or `/sys`: Wine
-shows a Windows Python the host's. Grep the new tests for such paths and
+shows a Windows Python the host's. Nor for code that reaches the session
+bus: `Gtk.MountOperation` answered under Wine and hung the GitHub Windows
+runner until the job was cancelled. Grep the new tests for such paths and
 guard them by platform; "Windows: what the tests must not assume" lists what
 else differs.
 
@@ -836,9 +841,10 @@ section for the unreleased version is open.
 
 **A new translatable string carries its translations.** Regenerate
 `mcomix/messages/mcomix.pot`, merge it into every catalogue under
-`mcomix/messages/`, translate the new entries, and compile every `.mo`, all
-in the same commit; `test/test_messages.py` fails otherwise
-(`docs/development.md`; the commands are in the translation techniques).
+`mcomix/messages/` without source references, and translate the new
+entries, all in the same commit; `test/test_messages.py` fails otherwise.
+No `.mo` is committed: the build compiles them (`docs/development.md`; the
+commands are in the translation techniques).
 
 ## Campaigns
 

@@ -33,8 +33,17 @@ corrections`.
   covers (a composite primary key does not serve its second column), per-row
   loops where one statement would do, bulk writes outside
   `backend.transaction()` — the connection auto-commits every statement.
-- **Dependencies**: prefer what the raised floors now permit. Raising a floor
-  is the user's decision; ask under `Questions for the user`.
+- **Dependencies**: prefer what the floors permit. They follow the oldest
+  supported Ubuntu LTS, as the user ruled; raising one past that is the
+  user's decision, so a change that needs a higher floor is recorded as the
+  ruling on work waiting for a floor raise says, not made. A **dependency
+  review** (what MComix writes by hand that the standard library, GLib/GTK or
+  a maintained package the Windows build and the Flatpak can carry would take
+  over) is finite, so no sweep lens runs it. It runs when a floor is raised,
+  a new major version of GTK, PyGObject or Pillow comes out, a dependency is
+  added, MSYS2 packages `python-libarchive-c`, or a year after the last one.
+  The technique "Dependency reviews" holds how, when the last ran, and what
+  it decided.
 - **Translations**: complete and correct.
 - **Typing**: keep mypy at zero, and read what is already annotated for types
   that are accepted but say nothing.
@@ -63,10 +72,11 @@ and refactoring, with documentation and comment coverage close behind.
 - **Archive handlers** in `mcomix/archive/`: zip, tar, rar (libunrar and
   external), 7z, lha, PDF (native PyMuPDF and external mutool), mobi, EPUB,
   KFX, DjVu (external).
-- **Translations:** `mcomix/messages/mcomix.pot` and one catalogue per
-  language, `.po` and compiled `.mo` both committed. GTK's own catalogues
-  (`/usr/share/locale/<lang>/LC_MESSAGES/gtk40.mo`) are LGPL and a legitimate
-  source for common button labels.
+- **Translations:** `mcomix/messages/mcomix.pot` and one `.po` per
+  language, merged without source references; no `.mo` is committed, the
+  build compiles them (`mcomix/catalogues.py`). GTK's own catalogues
+  (`/usr/share/locale/<lang>/LC_MESSAGES/gtk40.mo`) are LGPL; MComix borrows
+  from them only as the ruling on translations borrowed from GTK says.
 - **The hot path** is `image_tools.load_pixbuf` and everything reached from
   `MainWindow.set_page`. Where gdk-pixbuf's loaders are sandboxed by glycin,
   any gdk-pixbuf call that touches a file costs about as much as decoding it,
