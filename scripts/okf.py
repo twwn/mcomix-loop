@@ -375,6 +375,10 @@ def problems(state):
                     [('verified.at', x.get('at')) for x in verifications(fm)]:
                 if v is not None and (to_epoch(v) is None or not re.search(r'(Z|[+-]\d\d:\d\d)$', str(v))):
                     problems.append(f'{relp}: {k} is not an ISO 8601 time with an offset: {v}')
+                # A time ahead of the clock hides every change to the sources
+                # until then from `list`: local times were written with a Z.
+                elif v is not None and to_epoch(v) > _dt.datetime.now().timestamp() + 600:
+                    problems.append(f'{relp}: {k} is in the future: {v}; write what `date -u +%Y-%m-%dT%H:%M:%SZ` prints')
             if relp.startswith('decisions' + os.sep):
                 if fm.get('type') != 'Ruling':
                     problems.append(f'{relp}: type must be Ruling')

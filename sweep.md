@@ -16,6 +16,12 @@ the lenses from here.
    each and prints one line per lens: `<lens> <model> <effort>: <prompt>`. Append
    "sweep open: read sweep.md" to `SCRATCH/iteration.txt`.
 
+   For a lens whose section has a `Census:` line, `start` also runs the probes
+   named there over the whole tree, and the brief gives the auditor as its
+   worklist what earlier runs of that lens were not given (at most
+   `CENSUS_MAX`; the rest wait for its next run). `done` counts the worklist as
+   given, so the next run gets only what is new.
+
    It takes only as many as the 5-hour window has room for, and says which it
    left for a later sweep. When the window runs out, every auditor is cut off at
    once and its work is lost, and a five-lens sweep takes about as much of the
@@ -76,6 +82,14 @@ the lenses from here.
    survivors would push the notes past their target, the rest wait in
    `SCRATCH/sweep-backlog.md`, which the notes name.
 
+   Each `left` line under a report's `## Worklist` goes to `REJECTED` under its
+   place, naming the census that listed it, once you agree with its reason. An
+   entry left `not reached` you judge yourself or put in
+   `SCRATCH/sweep-backlog.md`: `done` counts it as given. After a `bite` run,
+   add the module family, the mutants tried and the survivors to the list of
+   runs in `bite-runs-hand-mutants-by-module-family.md`, so that the next run
+   takes another family.
+
    A scout's survivor is a lead, ranked below the bugs, only if it is Small or
    Medium and a ruling gives new features to the loop. Anything else goes under
    `Questions for the user` as a proposal. With `ISSUES_REPO` set, a feature
@@ -118,7 +132,9 @@ to the next, and the shell is zsh.
    `{REJECTED}` holds what was examined and left alone, one line each beginning
    with where: `grep -n` it for a file or function before you spend time there,
    and never read it whole. An entry is not reopened without evidence it did not
-   have. The rulings below are the user's, and what they decide is not a bug.
+   have; a search wider than the one it names (more files, the whole tree where
+   it read a part) is such evidence, for what only the wider search shows. The
+   rulings below are the user's, and what they decide is not a bug.
    `{TECHNIQUES}` holds how to test this code base, one file per topic: read the
    ones your lens names, and `ls` it for one on whatever you are about to probe.
    Before your first probe read `probes.md` and `building-the-book-a-test-needs.md`
@@ -145,9 +161,11 @@ to the next, and the shell is zsh.
    170 s: past 180 s the harness moves your call to the background. A subset of
    the suite, never all of it:
    `{SEALED} env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -d -s "-screen 0 1280x1024x24" timeout -k 5 60 python3 -m pytest test/<file> -q -n 2`
-4. **Stop** at five leads or {CALLS} tool calls, whichever comes first. The guard
-   counts your calls: past {CALLS} it refuses everything but the Write of your
-   report, so plan to write it by then, with what you have shown. Each call reads
+4. **Stop** at five leads or {CALLS} tool calls, whichever comes first. A
+   worklist at the end of this brief, if there is one, comes first, and you
+   account for all of it; the five count leads. The guard counts your calls:
+   past {CALLS} it refuses everything but the Write of your report, so plan to
+   write it by then, with what you have shown. Each call reads
    again all that came before it, so the late ones cost the most, and what an
    auditor spends the loop cannot spend on its leads. Calls that
    do not depend on one another go out together, in one message: the reads of the
@@ -161,8 +179,10 @@ to the next, and the shell is zsh.
 
    Strongest first, one line each; add the `REJECTED` line a lead reopens and
    what is new, if it does; put `unproven` after `Evidence:` where it applies.
-   With nothing to report, the one line `No leads.` under the heading. Your final
-   message is one line: `{LENS}: <n> leads`.
+   With nothing to report, the one line `No leads.` under the heading. With a
+   worklist, end with `## Worklist` and a line for each entry that is not a
+   lead above, as the worklist says. Your final message is one line:
+   `{LENS}: <n> leads`.
 
 The guard refuses what an auditor has no use for: writing outside `{PROBES}` and
 your report, any git command that is not a read, anything sent to GitHub. A
@@ -250,8 +270,14 @@ format, two dialogs that show one setting. Options defined and never read;
 actions nothing can reach. Compare the two lists mechanically where you can: a
 key table read against its twins found the keypad's keys missing. A difference a
 ruling decides is no lead, and one that would change what MComix is says so.
+Two classes in different files that each do one job in parallel (the census
+lists those that define four or more methods of the same names: the edit
+dialog's two areas, the bookmarks and recent menus) differ in their text, so
+compare what each handles: keys, menu entries, cases.
 
-Read first: `actions-nothing-can-reach-menus-tool-bar-keys.md`, `changing-the-pages-of-the-open-book.md`, `adding-a-keyboard-action.md`, `private-names-and-dead-code-ast-sweeps.md`.
+Census: `families.py 4 mcomix`
+
+Read first: `actions-nothing-can-reach-menus-tool-bar-keys.md`, `changing-the-pages-of-the-open-book.md`, `adding-a-keyboard-action.md`, `private-names-and-dead-code-ast-sweeps.md`, `cross-file-copies-class-families-and-redundant-tests.md`.
 
 ### outside
 
@@ -326,21 +352,51 @@ Read first: `windows-what-the-tests-must-not-assume.md`, `windows-refuses-to-mov
 
 ### simpler
 
-Code longer than what it does: a hand-written version of what the standard
-library, GLib or GTK at the floors in `docs/install.md`, or an MComix helper
-(`tools.py`, `widgets.py`) already does; a walk through a GTK widget's internal
-children; one state held in several flags or attributes that must agree; a
-nested main loop, or a chain of callbacks that one async call or action
-replaces. Copies of the same code are for `test_copies.py` and the refactor
-looks, not here, and a preferred style is taste. Here a lead's "what goes
+Code longer than what it does. Copies first: one piece of code written out in
+several places, renamed or not, in one file or across files, that a helper or a
+base class would hold. `test_copies.py` fails the suite only on whole function
+bodies of 30 nodes or more written alike, and on runs of five statements in
+`test/`; the census lists the rest: runs of statements alike once local names
+and constants are set aside, in every subfolder, and classes in different files
+that define four or more methods of the same names. Then: a hand-written
+version of what the standard library, GLib or GTK at the floors in
+`docs/install.md`, or an MComix helper (`tools.py`, `widgets.py`) already does;
+a walk through a GTK widget's internal children; one state held in several
+flags or attributes that must agree; a nested main loop, or a chain of
+callbacks that one async call or action replaces. A preferred style is taste,
+and so is a group of copies a few lines of idiom long that differ in their
+data: a helper would take as many lines as it saves. Here a lead's "what goes
 wrong" is what the code does by hand and the simpler form. Its evidence is a
 `git grep` or an `ast` walk that lists every place the simpler form replaces,
 the floor that form needs (one above `docs/install.md`'s is still a lead: name
-it), and the tests whose assertions pin what the code does, or that none do.
-Many leads of the first review of this kind fell once the code around them was
-read: read each place and its callers before you report it.
+it), and the tests whose assertions pin what the code does, or that none do;
+for two parallel classes, what each defines alike and whether a base would
+take over logic or only names. Many leads of the first review of this kind
+fell once the code around them was read: read each place and its callers
+before you report it.
 
-Read first: `refactor-and-optimisation-looks-what-was-searched-and-how.md`, `writing-program-code-read-the-writing-code-section-first.md`, `pygobject-introspection-traps.md`, `gtk-s-own-documentation-offline.md`, `private-names-and-dead-code-ast-sweeps.md`.
+Census: `clones.py 3 25 mcomix` `clones.py 4 25 mcomix` `families.py 4 mcomix`
+
+Read first: `cross-file-copies-class-families-and-redundant-tests.md`, `refactor-and-optimisation-looks-what-was-searched-and-how.md`, `writing-program-code-read-the-writing-code-section-first.md`, `pygobject-introspection-traps.md`, `gtk-s-own-documentation-offline.md`, `private-names-and-dead-code-ast-sweeps.md`.
+
+### bite
+
+Behaviour a reader meets that no test would miss if it broke. Take one module
+family (a window and its helpers, an archive handler, a store) that
+`bite-runs-hand-mutants-by-module-family.md` does not list, or else the one it
+lists longest ago. Copy `mcomix/`, `test/` and `pyproject.toml` from your
+worktree into `{PROBES}/tree` and mutate only that copy, one change at a time:
+a condition negated, a call or step dropped (above all one after a Stop, a
+close or an error), a value or a signal's handler changed.
+`{PROBES_READY}/mutants.py` applies each mutant, runs its test files from the
+copy and puts the file back; give it every test file that imports the module.
+Hand mutants, not mutmut: a mutmut run outlasts what one call may take. A survivor is a lead when
+a reader would meet what it breaks: say that in the reader's terms ("Stop stays
+clickable after the work has stopped"), with the mutant (file:line, old and
+new) and the command that printed its tests passing as the evidence. A mutant
+that changes nothing a reader or a caller can see is no lead.
+
+Read first: `bite-runs-hand-mutants-by-module-family.md`, `cross-file-copies-class-families-and-redundant-tests.md`, `refactor-and-optimisation-looks-what-was-searched-and-how.md`, `running-the-suite-and-probes.md`.
 
 ## The feature lenses
 

@@ -86,9 +86,12 @@ as it is.
 - `REJECTED` = `STATE/rejected.md` (`type: Rejection Register`) — what was
   examined and deliberately left alone, one line each beginning with where
   (`- backend.py:548 - ... Left (f792f346).`), added at the end, never
-  pruned; one proven wrong is corrected in place with Edit, "(reopened at
-  <commit>: ...)"; the shell may only append to it. Never read whole:
-  `grep -n` it.
+  pruned. A line that leaves what a search turned up names how far the
+  search went (the files, or the command), so that a wider one can tell it
+  is new evidence: an entry covering two of four windows that shared one
+  thread lifecycle kept the other two unexamined. One proven wrong is
+  corrected in place with Edit, "(reopened at <commit>: ...)"; the shell may
+  only append to it. Never read whole: `grep -n` it.
 - `STATE/sweeps.log` — what each lens of each sweep returned, what survived and
   at what model and effort;
   `sweep.sh` writes it (see `sweep.md`).
@@ -265,7 +268,8 @@ concept: a net, not the plan.
 
 5. **Re-check a lead's evidence before working it.** First `grep -n` its
    file and function in `REJECTED`: a place already examined and left alone
-   is not reopened without evidence the entry did not have. Leads go stale
+   is not reopened without evidence the entry did not have, and a search
+   wider than the one it names is such evidence. Leads go stale
    (coverage that already existed, comments already written): a stale one
    goes to `REJECTED` with what you found, not into a commit.
 
@@ -534,12 +538,14 @@ file whose frontmatter has `type: Technique`, `title`, `tags` (one of
 testing, gtk, code, windows, text), `sources` (`- { resource:
 "repo:<path>" }` for each file whose change would make it wrong, not every
 file it mentions) and `generated: { by: mcomix-loop/<your model id>, at:
-<now, UTC, ISO 8601> }`; a meaningful change moves `generated.at`. Correct
-a wrong statement in place with Edit, "(corrected at <commit>)", and move
-`generated.at` with Edit too. The shell may only append to a concept: the
-guard refuses `sed -i`, `perl -i`, `truncate` and `>` on one, and a
-correction appended below the statement it corrects leaves that statement
-standing for whoever reads only it. Never delete or overwrite a concept
+<now> }`, `<now>` being what `date -u +%Y-%m-%dT%H:%M:%SZ` prints, never a
+guess: a time ahead of the clock hides every change to the sources until
+then. A meaningful change moves `generated.at`. Correct a wrong statement in
+place with Edit, "(corrected at <commit>)", and move `generated.at` with Edit
+too. The shell may only append to a concept: the guard refuses `sed -i`,
+`perl -i`, `truncate` and `>` on one, and a correction appended below the
+statement it corrects leaves that statement standing for whoever reads only
+it. Never delete or overwrite a concept
 (the guard refuses). After re-checking one flagged
 `[sources changed]`, `okf.py verified <file>` records it. Link another as
 `[title](<name>.md)`. Read the relevant concept before writing a probe or a

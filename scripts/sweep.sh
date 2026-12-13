@@ -56,6 +56,14 @@
 # the last three sweeps measured is the estimate, SWEEP_LENS_COST before any.
 # The lines of a sweep go into sweeps.log when it closes, all at that time.
 # Past the 7-day window's reserve (WEEK_RESERVE) no lens fits.
+#
+# A lens whose section in sweep.md has a `Census:` line gets a worklist in its
+# brief: what the probes named there list over the whole tree, less what
+# earlier runs of that lens were given. An auditor capped at five leads and
+# SWEEP_CALLS calls samples the tree and never says what it left unread; on
+# 2026-12-13 a census found four worker windows with one thread lifecycle
+# written out in each, which no sweep had reported. `done` keeps what was
+# given as the lens's baseline, so the next run gets only what is new.
 
 set -u
 case "$0" in */*) . "${0%/*}/paths.sh" ;; *) . ./paths.sh ;; esac
@@ -66,6 +74,8 @@ LOGGED=$SWEEP/logged
 TIERS=$SWEEP/tiers
 DEADLINE=3600     # seconds an auditor has; a past one took 22 minutes over more than this asks
 FABLE_WEIGHT=3    # lenses' worth of the 5-hour window one lens on Fable takes
+CENSUS=$SCRATCH/census   # <lens>.keys: the census entries that lens's runs were given
+CENSUS_MAX=15     # entries in one worklist, so that an auditor can read each within SWEEP_CALLS
 
 die() { echo "sweep: $1" >&2; exit 2; }
 now() { printf '%(%s)T' -1; }
@@ -237,12 +247,9 @@ status() {
     return 0
 }
 
-# A brief holds all an auditor needs, so that it reads one file, under a
-# directory the session may read, and nothing of the loop's own protocol.
-brief() {   # brief <lens> <commit>
-    local lens=$1 commit=$2 part="## The auditor" text rules evidence facts rulings known
-    is_feature "$lens" && part="## The scout"
-    text=$(section "$part" "$DOC")
+# fill <text> <lens> <commit>: the text with the brief's placeholders filled in.
+fill() {
+    local text=$1 lens=$2 commit=$3
     text=${text//\{COMMIT\}/"$commit"}
     text=${text//\{ISSUES\}/"${ISSUES_REPO:-none}"}
     text=${text//\{REJECTED\}/"$REJECTED"}
@@ -253,6 +260,76 @@ brief() {   # brief <lens> <commit>
     text=${text//\{LENS\}/"$lens"}
     text=${text//\{CALLS\}/"$SWEEP_CALLS"}
     text=${text//\{SEALED\}/"$SKILL_DIR/scripts/sealed.sh"}
+    printf '%s' "$text"
+}
+
+# census <lens>: runs each probe the lens's `Census:` line names, from
+# STATE/probes over the checkout, sealed like every script under STATE, and
+# prints the entries not in $CENSUS/<lens>.keys, at most CENSUS_MAX. A key
+# leaves out an entry's line numbers, which any edit above it moves: two
+# commits after a baseline, 14 of clones.py's 124 groups at N=3 had moved
+# and none had changed. $SWEEP/<lens>.census gets the baseline `done` keeps:
+# the entries known before or given now, less those gone from the tree; a
+# probe that did not run keeps its old keys.
+census() {   # census <lens>
+    local lens=$1 line cmd probe out ran="" all=$SWEEP/$1.census.all
+    line=$(section "### $lens" "$DOC" | grep -m1 '^Census:') || return 0
+    : > "$all"
+    mkdir -p "$CENSUS"
+    [ -e "$CENSUS/$lens.keys" ] || : > "$CENSUS/$lens.keys"
+    while IFS= read -r cmd; do
+        cmd=${cmd//\`/}
+        probe=${cmd%% *}
+        if [ ! -f "$STATE/probes/$probe" ]; then
+            echo "(\`$cmd\` did not run: $STATE/probes/$probe is missing.)"
+            continue
+        fi
+        # The arguments are words from sweep.md, split as written there.
+        # shellcheck disable=SC2086
+        if ! out=$(cd "$REPO" && "$SKILL_DIR/scripts/sealed.sh" env -u DISPLAY -u WAYLAND_DISPLAY \
+                timeout -k 5 60 python3 -I "$STATE/probes/$probe" ${cmd#"$probe"} 2>&1); then
+            echo "(\`$cmd\` failed: $(tail -n 1 <<< "$out"))"
+            continue
+        fi
+        ran+="$cmd"$'\n'
+        [ -z "$out" ] || awk -v c="$cmd" '{ print c "\t" $0 }' <<< "$out" >> "$all"
+    done < <(grep -o '`[^`]*`' <<< "$line")
+    awk -F'\t' -v max="$CENSUS_MAX" -v base="$CENSUS/$lens.keys" -v keep="$SWEEP/$lens.census" -v ran="$ran" '
+        BEGIN {
+            while ((getline k < base) > 0) seen[k]++
+            n = split(ran, r, "\n"); for (i = 1; i <= n; i++) if (r[i] != "") ran_[r[i]] = 1
+            printf "" > keep
+        }
+        {
+            l = substr($0, length($1) + 2); gsub(/:[0-9]+(-[0-9]+)?/, "", l); k = $1 "\t" l
+            if (seen[k] > 0) { seen[k]--; print k > keep; next }
+            if (++new <= max) { print "- `" $1 "`: " substr($0, length($1) + 2); print k > keep }
+        }
+        END {
+            for (k in seen) { split(k, f, "\t"); for (; seen[k] > 0; seen[k]--) if (!(f[1] in ran_)) print k > keep }
+            if (new > max) print "(" new - max " more wait for the next run of this lens.)"
+        }' "$all"
+}
+
+# worklist <lens> <commit>: the brief's worklist, for a lens with a census.
+worklist() {
+    local list
+    section "### $1" "$DOC" | grep -q '^Census:' || return 0
+    list=$(census "$1")
+    printf '\n## Your worklist\n\n'
+    if ! grep -q '^- ' <<< "$list"; then
+        printf 'The census of your lens (its `Census:` line) found nothing at %s that earlier runs of your lens were not given. Look as your lens says.\n%s\n' "$2" "$list"
+        return 0
+    fi
+    printf 'The census of your lens (its `Census:` line) ran over the whole tree at %s. These are its entries that no earlier run of your lens was given, its own line numbers after each command. Account for every one: as a lead, or at the end of your report under `## Worklist`, `- <its first place> - left: <why, in a few words>`, or `- <its first place> - not reached` if your calls ran out first. The five-lead limit counts leads, not these lines. Read each place and its callers before you judge it. A `REJECTED` line that a narrower search wrote does not settle an entry on its own.\n\n%s\n' "$2" "$list"
+}
+
+# A brief holds all an auditor needs, so that it reads one file, under a
+# directory the session may read, and nothing of the loop's own protocol.
+brief() {   # brief <lens> <commit>
+    local lens=$1 commit=$2 part="## The auditor" text rules evidence facts rulings known
+    is_feature "$lens" && part="## The scout"
+    text=$(fill "$(section "$part" "$DOC")" "$lens" "$commit")
     rules=$(awk '/^\*\*Nothing may touch/ { on = 1 } /^## Handoff/ { on = 0 } on' "$SKILL_DIR/SKILL.md")
     evidence=$(section "## Evidence standards" "$SKILL_DIR/SKILL.md")
     # The harness puts the skill's directory in for ${CLAUDE_SKILL_DIR} only in
@@ -266,7 +343,8 @@ brief() {   # brief <lens> <commit>
     [ -n "$text" ] && [ -n "$rules" ] && [ -n "$evidence" ] && [ -n "$facts" ] \
         || die "a section the brief is built from is missing from sweep.md, SKILL.md or reference.md"
     printf '%s\n\n## Your lens: %s\n\n%s\n\nThose files are in %s.\n\n## Known already\n\n%s\n\n## What the user has ruled about the program\n\n%s\n\n## Rules for what you run\n\n%s\n\n## What counts as evidence\n\nWhere this speaks of a commit, a fix or a test to add, that is the main thread'"'"'s later.\n\n%s\n\n## Facts of the code base\n\n%s\n' \
-        "$text" "$lens" "$(section "### $lens" "$DOC")" "$TECHNIQUES" "${known:-(none)}" "${rulings:-(none)}" "$rules" "$evidence" "$facts"
+        "$text" "$lens" "$(fill "$(section "### $lens" "$DOC")" "$lens" "$commit")" "$TECHNIQUES" "${known:-(none)}" "${rulings:-(none)}" "$rules" "$evidence" "$facts"
+    worklist "$lens" "$commit"
 }
 
 start() {
@@ -362,6 +440,10 @@ finish() {   # finish <lens> <returned> <survived>
     if ! logged "$lens"; then
         printf '%s\t%s\t%s\t%s\t%s\n' "$lens" "$commit" "$returned" "$survived" \
             "$(awk -F'\t' -v l="$lens" '$1 == l { print $2 "\t" $3 }' "$TIERS" 2>/dev/null)" >> "$LOGGED"
+        # A worklist counts as given once its lens reported.
+        if [ "$returned" != - ] && [ -e "$SWEEP/$lens.census" ]; then
+            mkdir -p "$CENSUS" && mv "$SWEEP/$lens.census" "$CENSUS/$lens.keys"
+        fi
     fi
     names=$(sweep_lenses)
     for l in $names; do

@@ -44,6 +44,13 @@ corrections`.
   added, MSYS2 packages `python-libarchive-c`, or a year after the last one.
   The technique "Dependency reviews" holds how, when the last ran, and what
   it decided.
+- **Tests that ask nothing new.** A **test review** (tests whose covered
+  lines match another's in their class and whose assertions ask nothing
+  more, a matrix run again through inheritance, slow tests) is finite, so no
+  sweep lens runs it. It runs when the suite has grown by a tenth since the
+  last; 1049 of 6090 tests went in the first, which nothing had prompted.
+  The technique "Cross-file copies, class families and redundant tests" holds
+  how, and the count the last review left.
 - **Translations**: complete and correct.
 - **Typing**: keep mypy at zero, and read what is already annotated for types
   that are accepted but say nothing.
