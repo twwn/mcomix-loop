@@ -5,7 +5,7 @@ tags: [code]
 sources:
   - { resource: "repo:pyproject.toml" }
   - { resource: "repo:docs/install.md" }
-generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-13T12:00:00Z" }
+generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-13T02:07:00Z" }
 ---
 
 A dependency review asks what MComix writes by hand that the standard library, GLib/GTK at the floors, or a maintained package could take over. It is finite, so no sweep lens runs it; `reference.md`'s task list says when it runs again: a floor raise, a new major version of GTK, PyGObject or Pillow, an added dependency, MSYS2 packaging `python-libarchive-c`, or a year after the last run. Add each run below, with its date.

@@ -4,6 +4,7 @@
 
 * [A slow cover - how to build one and time the wait](a-slow-cover-how-to-build-one-and-time-the-wait.md)
 * [A test that passes here and fails in the CI: floors, Windows, a slower runner](a-test-that-passes-here-and-fails-in-the-ci.md)
+* [Test bite: hand mutants by module family, and the runs so far](bite-runs-hand-mutants-by-module-family.md)
 * [Checking what the port changed](checking-what-the-port-changed.md)
 * [Comment-only commits, proven by AST](comment-only-commits-proven-by-ast.md)
 * [Counting redraws over a pump: late pages and resizes land there too](counting-redraws-over-a-pump-late-pages-and-resizes.md)
@@ -80,6 +81,7 @@
 * [Building the book a test needs](building-the-book-a-test-needs.md)
 * [Changing the pages of the open book](changing-the-pages-of-the-open-book.md)
 * [Check-then-act on the file system, and code loaded from the working directory](check-then-act-on-the-file-system-and-code.md)
+* [Cross-file copies, class families and redundant tests: whole-tree censuses](cross-file-copies-class-families-and-redundant-tests.md)
 * [Dependency reviews: how to run one, and what the last one decided](dependency-reviews-how-to-run-one-and-what-the-last-decided.md)
 * [Double page turns, traced](double-page-turns-traced.md)
 * [Find duplicates: measuring the page comparison against altered copies and distinct pages](duplicates-page-comparison-altered-copies.md)

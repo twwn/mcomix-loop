@@ -6,7 +6,7 @@ sources:
   - { resource: "repo:.github/workflows/tests.yml" }
   - { resource: "repo:.github/workflows/windows-tests.yml" }
   - { resource: "repo:test/__init__.py" }
-generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-13T12:00:00Z" }
+generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-13T02:07:00Z" }
 ---
 
 - **How often, and why** (counted at e982e39f from `git log --since=2026-10-01`, 538 commits): about 35 commits fixed a test or the build after a failure seen only in the CI. Three kinds, each a check the gates do not make. (1) **The floors** (PyGObject 3.46, old GTK/GLib/Python): bc9c4b5e, 5de90e7a and e982e39f are the same trap three times, `Gtk.Snapshot.to_node()` under PyGObject 3.46; also 05620f39 (GTK 4.14), 1368363a (GLib 2.80), c193f33d (Python 3.15). (2) **The Windows runner**: b3f5b505 (seven new tests at once), 6b4dba97, 7a139017, 978725ce, 8ab5c421, a59d940e, and lead 36's four at 8b7b313f; Wine reproduced some and not others (it passed lead 36's three shelf tests). (3) **A slower runner**: a test that reads what a worker thread or the chooser has not done yet passes on this 24-processor machine and fails on the runner's four: ab5c214f, 4ebfabe8, ccee0eeb, 746095d2, 78870f1d, 903ca843, 9597265d, b9edeeb9, c83499f7, d11add5a, fcfdc92e, c5aaeaee, 5fc910eb, c148dfc6; also 70afdcfd and 41f77a6a (screen and pointer).
