@@ -33,6 +33,7 @@ A source written `repo:<path>` is a file in the MComix checkout.
                   [--replaces <ruling file>...]
                        record a ruling (a new file; rulings are never edited).
                        One it replaces keeps its file and leaves the prompt
+    okf.py changed <technique>...    moves generated.at to now, after a correction
     okf.py verified <technique>...   the loop re-checked these (machine tier)
     okf.py confirm --as <id> <ruling>...   the user confirms (human tier);
                        the guard refuses this one inside the loop session
@@ -472,6 +473,23 @@ def _add_verification(paths, actor):
         print(f'{path}: verified by {actor}')
 
 
+def cmd_changed(paths):
+    """Moves generated.at to now, in place: the rest of the file stays as written."""
+    for path in paths:
+        with open(path, encoding='utf-8') as f:
+            text = f.read()
+        err = parse(text)[2]
+        if err:
+            sys.exit(f'{path}: {err}')
+        end = text.index('\n---', 3)
+        head, n = re.subn(r'(?m)^(generated:.*?\bat: *)("[^"]*"|[^\s,}]+)', lambda m: f'{m[1]}"{now_iso()}"', text[:end], count=1)
+        if not n:
+            sys.exit(f'{path}: no generated.at on one line in its frontmatter')
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(head + text[end:])
+        print(f'{path}: generated.at moved to now')
+
+
 def main(argv):
     state = STATE
     if len(argv) > 2 and argv[1] == '--state':
@@ -494,11 +512,14 @@ def main(argv):
         cmd_state(state)
     elif cmd == 'ruling':
         cmd_ruling(state, argv[2:])
-    elif cmd == 'verified':
-        paths = [p for p in argv[2:] if '/techniques/' in os.path.abspath(p)]
+    elif cmd in ('verified', 'changed'):
+        paths = [p for p in argv[2:] if '/techniques/' in os.path.abspath(p) and os.path.basename(p) != 'index.md']
         if len(paths) != len(argv[2:]) or not paths:
-            sys.exit('okf.py verified: technique files only (the loop does not confirm rulings)')
-        _add_verification(paths, os.environ.get('OKF_ACTOR', LOOP_ACTOR))
+            sys.exit(f'okf.py {cmd}: technique files only (the loop neither confirms nor changes rulings)')
+        if cmd == 'changed':
+            cmd_changed(paths)
+        else:
+            _add_verification(paths, os.environ.get('OKF_ACTOR', LOOP_ACTOR))
     elif cmd == 'confirm':
         if len(argv) < 5 or argv[2] != '--as':
             sys.exit('usage: okf.py confirm --as <your id> <ruling file>...')

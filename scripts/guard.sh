@@ -225,7 +225,7 @@ done
 # file, or that folds iteration.txt into LOOP_NOTES and then deletes
 # iteration.txt, is two separate acts and only the wrong one is refused.
 
-re_inplace='(^|[ ;&|(])(sed|perl)[[:space:]]+-[A-Za-z]*i|(^|[ ;&|(])truncate[[:space:]]'
+re_inplace='(^|[ ;&|(])(sed|perl)[[:space:]]+([^|;&]*[[:space:]])?(-[A-Za-z]*i|--in-place)|(^|[ ;&|(])truncate[[:space:]]'
 re_tee='(^|[ ;&|(])tee[[:space:]]'
 re_tee_append='tee[[:space:]]+(-[^ ]+[[:space:]]+)*(-a|--append)'
 # A concept or REJECTED is corrected in place with the Edit tool, which the
@@ -268,7 +268,7 @@ check_find() {   # $@: the tokens after 'find'
 }
 
 check_rm() {   # $@: the tokens after 'rm'
-    local recursive=0 tok here=${cdir:-${cwd:-$REPO}}
+    local recursive=0 skip=0 tok here=${cdir:-${cwd:-$REPO}}
     for tok in "$@"; do
         case "$tok" in
             --recursive) recursive=1 ;;
@@ -277,8 +277,11 @@ check_rm() {   # $@: the tokens after 'rm'
         esac
     done
     for tok in "$@"; do
+        [ "$skip" -eq 1 ] && { skip=0; continue; }
         case "$tok" in
             -*) continue ;;
+            '>'|'>>'|[0-9]'>'|[0-9]'>>') skip=1; continue ;;   # a redirection, its file the next word
+            '>'*|[0-9]'>'*) continue ;;                        # one written together, as in 2>/dev/null
         esac
         # A relative path is where the command runs: `rm -rf mcomix` in the
         # checkout is the checkout's. One spelled through a variable is left
@@ -298,9 +301,10 @@ check_rm() {   # $@: the tokens after 'rm'
             ..|../*|*/..|*/../*)
                 deny "recursive rm of a path with '..' in it: name the directory itself." ;;
             # What failed tests and probes leave behind; the loop empties it at the end of an iteration.
-            "$SCRATCH"/?*|"$EXPORT_DIR"/export-?*|"$REPO"/test/tmp/?*) ;;
+            # The harness gives each session a scratchpad of its own under /tmp/claude-<uid>.
+            "$SCRATCH"/?*|"$EXPORT_DIR"/export-?*|"$REPO"/test/tmp/?*|/tmp/claude-"$UID"/*/scratchpad/?*) ;;
             "$REPO"|"$REPO"/*|'~'|'~/'*|'$HOME'|'$HOME/'*|"$HOME"|"$HOME"/*|.|./|/*)
-                deny "recursive rm only under $SCRATCH, of an export, or of what is in $REPO/test/tmp; a worktree is removed with 'git worktree remove <path>'." ;;
+                deny "recursive rm only under $SCRATCH or the session's scratchpad, of an export, or of what is in $REPO/test/tmp; a worktree is removed with 'git worktree remove <path>'." ;;
         esac
     done
     return 0
@@ -488,7 +492,8 @@ check_git() {   # $@: the tokens after 'git'; $flat is in scope
         gc|prune|filter-branch|filter-repo|replace|update-ref|symbolic-ref|commit-tree|fast-import|submodule)
             deny "git $sub: history and repository state are the user's." ;;
         revert)
-            [[ "$args" == *" --no-edit "* ]] || deny "git revert without --no-edit opens an editor." ;;
+            has "$args" ' (--no-edit|--no-commit|-n|--abort|--quit) ' \
+                || deny "git revert without --no-edit opens an editor (-n, --no-commit, leaves the commit to you)." ;;
         cherry-pick)
             has "$args" ' (-e|--edit) ' && deny "git cherry-pick -e opens an editor." ;;
         notes)
@@ -611,7 +616,12 @@ check_gh() {   # $@: the tokens after 'gh'. Reading is the loop's; of what reach
                     && deny "gh api graphql: a mutation writes to GitHub, which is the user's; the loop sends queries only, and writes through gh issue and gh project. Sub-issues: gh issue edit <n> --repo <ISSUES_REPO> --add-sub-issue <m> (or --remove-sub-issue), gh issue create --parent <n>."
                 return 0
             fi
-            has " $* " ' (-X|--method)[ =]?(POST|PUT|PATCH|DELETE)| (-f|-F|--field|--raw-field|--input)[ =]' || return 0 ;;
+            # A field makes it a POST, unless the method is given as GET: then
+            # the fields are the query. gh takes the method in either case.
+            if ! has " ${*^^} " ' (-X|--METHOD)[ =]?(POST|PUT|PATCH|DELETE)'; then
+                has " $* " ' (-X|--method)[ =]?GET ' && return 0
+                has " $* " ' (-f|-F|--field|--raw-field|--input)[ =]' || return 0
+            fi ;;
     esac
     deny "gh $sub $act: the loop only reads GitHub (run, pr, issue, release, project, label: list and view; variable list; attestation verify; api GET; api graphql with a query) and writes only what state/config.sh allows (issues of ISSUES_REPO; items and fields of ISSUES_PROJECT); the rest of what reaches GitHub is the user's."
 }
@@ -773,7 +783,7 @@ for seg in "${segs[@]}"; do
             [ -e "$tf" ] && check_appendonly "$seg" "$tf"
         fi
     fi
-    if [[ "$seg" == *"$DECISIONS"* ]] && has "$seg" "(>|tee|sed|perl|truncate|cp|mv|install)[^|;&]*$DECISIONS"; then
+    if [[ "$seg" == *"$DECISIONS"* ]] && { has "$seg" "$re_inplace" || has "$seg" "(>|tee|perl|cp|mv|install)[^|;&]*$DECISIONS"; }; then
         deny "rulings are written only by okf.py ruling, and never changed."
     fi
     case "$seg" in
@@ -789,7 +799,7 @@ for seg in "${segs[@]}"; do
     # same word as an argument, a pattern or a file name runs nothing.
     needs_timeout=0; has_timeout=$outer_timeout; wrapper=""
     on_xvfb=$outer_xvfb no_wayland=$outer_nowayland no_display=0 pythonpath=0
-    sealed=$outer_sealed needs_seal=0 mask=0
+    sealed=$outer_sealed needs_seal=0 mask=0 headless=0
     if has "$seg" "$re_shell_c"; then
         outer_xvfb=1
         has "$seg" "$re_nowayland" && outer_nowayland=1
@@ -803,6 +813,7 @@ for seg in "${segs[@]}"; do
                     GDK_BACKEND=x11|WAYLAND_DISPLAY=) no_wayland=1 ;;
                     DISPLAY=) no_display=1 ;;
                     PYTHONPATH=*) pythonpath=1 ;;
+                    WLR_BACKENDS=headless) headless=1 ;;
                 esac
                 continue ;;
             env|*/env) wrapper=env; continue ;;
@@ -820,13 +831,23 @@ for seg in "${segs[@]}"; do
             sh|bash|dash|zsh|*/sh|*/bash|*/dash|*/zsh) wrapper=shell; continue ;;
             */sealed.sh) [ "$t" = "$SEALED" ] || [ "$t" -ef "$SEALED" ] && sealed=1; wrapper=sealed; continue ;;
             taskset|*/taskset) wrapper=taskset; mask=1; continue ;;   # taskset [options] <mask or list> <command>
+            cage|*/cage|sway|*/sway)
+                # A compositor for a probe. Without the headless backend it opens a
+                # window on the user's desktop or takes the seat; sway's config,
+                # which starts the probe, is not read here, so both are sealed.
+                case "${toks[i + 1]:-}" in -v|--version|-h|--help) break ;; esac
+                [ "$headless" -eq 1 ] \
+                    || deny "a compositor for a probe runs headless, off the user's desktop: 'env -u DISPLAY -u WAYLAND_DISPLAY WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 ... cage -- <command>' (the technique \"A Wayland compositor for a probe\")."
+                [ "$sealed" -eq 1 ] || deny "$unsealed"
+                needs_timeout=1; on_xvfb=1 no_wayland=1
+                case "$t" in *cage) wrapper=cage; continue ;; esac ;;   # cage [options] [--] <command>
             -*)
                 if [ "$wrapper" = env ]; then
                     case "$t" in -u) u=${toks[i + 1]:-} ;; -u*) u=${t#-u} ;; --unset=*) u=${t#--unset=} ;; *) u="" ;; esac
                     case "${u//[\"\']/}" in WAYLAND_DISPLAY) no_wayland=1 ;; DISPLAY) no_display=1 ;; esac
                 fi
                 case "$wrapper $t" in
-                    "env -u"|"env -C"|"env -S"|"nice -n"|"timeout -k"|"timeout -s"|"xvfb-run -"[nsefpw]) ((i++)) ;;
+                    "env -u"|"env -C"|"env -S"|"nice -n"|"timeout -k"|"timeout -s"|"cage -m"|"xvfb-run -"[nsefpw]) ((i++)) ;;
                 esac
                 [ -n "$wrapper" ] && continue ;;
             *)
@@ -893,6 +914,7 @@ for seg in "${segs[@]}"; do
                     '~/'*) script=$HOME/${script#'~/'} ;;
                     *) script=${cdir:-${cwd:-$REPO}}/$script ;;
                 esac
+                [[ "$script" == */../* ]] && script=$(realpath -ms -- "$script")
                 # A probe, or a script the loop keeps beside its probes.
                 case "$script" in "$STATE"/*) needs_seal=1 ;; esac
             fi

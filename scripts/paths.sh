@@ -64,8 +64,8 @@ SWEEP_EFFORT=high
 SWEEP_FEATURES=0   # 1: a sweep may also look for what MComix lacks (the feature lenses in sweep.md)
 SWEEP_CALLS=40     # tool calls an auditor stops at; each reads again all the calls before it
 SWEEP_LENS_COST=7  # percent of the 5-hour window one lens takes, until sweeps.log has measured it
-WINDOW_RESERVE=10  # percent of the 5-hour window kept for finishing an iteration; past 100 minus this, nothing new starts
-WEEK_RESERVE=15    # percent of the 7-day window left to the user's own sessions; past 100 minus this, nothing new starts
+WINDOW_RESERVE=3   # percent of the 5-hour window kept for finishing an iteration; past 100 minus this, nothing new starts
+WEEK_RESERVE=8     # percent of the 7-day window left to the user's own sessions; past 100 minus this, nothing new starts
 # shellcheck disable=SC1091
 [ -r "$STATE/config.sh" ] && . "$STATE/config.sh"
 

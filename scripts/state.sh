@@ -98,6 +98,8 @@ trap flush EXIT
 
 echo "== repo: $REPO on branch $(g symbolic-ref --short -q HEAD || echo "(detached at $(g rev-parse --short HEAD))") =="
 echo "== state: $STATE (workers $WORKERS; timeouts $T_PYTEST/$T_FLAKE8/$T_MYPY s) =="
+# Scratch entries nothing names and nothing touched for a week; one line when any went.
+timeout 120 "$SKILL_DIR/scripts/scratch-clean.sh"
 echo "== usage =="
 usage
 # A wakeup at a reserve only waits, maybe for days on the 7-day window: the rest,

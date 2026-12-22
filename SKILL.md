@@ -103,7 +103,8 @@ as it is.
   notes (a review's findings, a sweep's backlog). Outside the OKF bundle and
   never published into `base/`, so another installation starts without it.
   What the notes name stays until its lead is done; the rest serves one
-  iteration.
+  iteration, and `state.sh` removes it once nothing names it and nothing in
+  it changed for seven days of work.
 - `STATE/project.md` (`type: Installation`) and `STATE/config.sh` are the
   user's: the facts of this installation and the loop's settings. Read,
   never edit; a ruling goes to `DECISIONS`, and nothing waits on the user
@@ -160,10 +161,11 @@ Every iteration ends the same way, whatever it did, except a wakeup that only
 waits for a usage window (see "The 5-hour window").
 
 1. Once no test or probe is running, empty `REPO/test/tmp/` of what failed
-   tests and early-exiting probes left there (`rm -rf <REPO>/test/tmp/*`,
-   the one recursive rm the guard allows in `REPO`); a folder still needed
-   to inspect a failure stays and is named in `LOOP_NOTES`. Rewrite
-   `LOOP_NOTES` (sections below). Add to `LOOP_TECHNIQUES` whatever
+   tests and early-exiting probes left there (`find <REPO>/test/tmp
+   -mindepth 1 -delete`: when the folder is empty already, zsh fails an `rm`
+   of `test/tmp/*` and drops the rest of the command with it); a folder
+   still needed to inspect a failure stays and is named in `LOOP_NOTES`.
+   Rewrite `LOOP_NOTES` (sections below). Add to `LOOP_TECHNIQUES` whatever
    proved itself and to `REJECTED` whatever was examined and left alone (if
    not done as it happened). Fold in `SCRATCH/iteration.txt` and delete it.
 2. Write the report (see Reporting). The turn's final message is the report.
@@ -293,11 +295,16 @@ returns the answer without the search. Gate and
 probe output goes to files under `SCRATCH` and is grepped, never read whole.
 Append each finding to `SCRATCH/iteration.txt` as it arrives, one append per
 finding: after a compaction it is the only complete record of this
-iteration's uncommitted findings. Before the first edit in `REPO` for a lead,
-append the lead and the files it will change: an iteration the usage limit
-cuts off may have no call left to say so. Commands run in `REPO`; never `cd` away
-from it (a `cd` outside the project directory is reset anyway), and name
-anything under `STATE` by its absolute path.
+iteration's uncommitted findings. A lead that takes more than one commit is
+first split into lettered parts, written where its plan is kept (or in
+`SCRATCH/iteration.txt`). Each part carries what is already decided: labels,
+keys, access keys, the ruling it follows. Each part is marked done with its
+hash as it is committed. A side finding is appended to `SCRATCH/iteration.txt`
+the moment it turns up, not at the end of the lead. Before the first edit in
+`REPO` for a lead, append the lead and the files it will change: an iteration
+the usage limit cuts off may have no call left to say so. Commands run in
+`REPO`; never `cd` away from it (a `cd` outside the project directory is
+reset anyway), and name anything under `STATE` by its absolute path.
 
 **Handing work to a subagent.** The loop runs at high effort (`effort`
 above). Besides a sweep's auditors (`sweep.md` sets them), the re-check of a
@@ -433,7 +440,10 @@ auditor's plain `python3` over `test/files/archives` put five of them on the
 user's screen.
 On a Wayland desktop `xvfb-run` alone is not enough, since GTK takes the
 session's compositor first. What must not connect to any display (an import
-timed) runs under `env -u DISPLAY -u WAYLAND_DISPLAY` instead. Wine draws on
+timed) runs under `env -u DISPLAY -u WAYLAND_DISPLAY` instead. What shows
+only on Wayland runs in a compositor of its own, sealed and headless: `cage`,
+or `sway` for what cage lacks (the technique "A Wayland compositor for a
+probe"); the guard refuses either without `WLR_BACKENDS=headless`. Wine draws on
 the real display too: `xvfb-run -d`. The guard refuses a Python run that imports `mcomix` (by the command,
 the script it names, or the code it passes) and `wine` without them, but not
 what a shell script starts. A probe or test never calls a
@@ -540,19 +550,18 @@ testing, gtk, code, windows, text), `sources` (`- { resource:
 file it mentions) and `generated: { by: mcomix-loop/<your model id>, at:
 <now> }`, `<now>` being what `date -u +%Y-%m-%dT%H:%M:%SZ` prints, never a
 guess: a time ahead of the clock hides every change to the sources until
-then. A meaningful change moves `generated.at`. Correct a wrong statement in
-place with Edit, "(corrected at <commit>)", and move `generated.at` with Edit
-too. The shell may only append to a concept: the guard refuses `sed -i`,
-`perl -i`, `truncate` and `>` on one, and a correction appended below the
-statement it corrects leaves that statement standing for whoever reads only
-it. Never delete or overwrite a concept
-(the guard refuses). After re-checking one flagged
-`[sources changed]`, `okf.py verified <file>` records it. Link another as
-`[title](<name>.md)`. Read the relevant concept before writing a probe or a
-benchmark. It holds how to measure and test, not what was decided
-(`DECISIONS`), what was examined and left alone (`REJECTED`), or facts about
-the installation (`STATE/project.md`). Do not prune it to save space: the
-target for `LOOP_NOTES` is exactly why it exists.
+then. Correct a wrong statement in place with Edit, "(corrected at <commit>)".
+After a meaningful change, `okf.py changed <file>` moves `generated.at` to now;
+auto mode has refused an Edit of that line. The shell may only append to a
+concept: the guard refuses `sed -i`, `perl -i`, `truncate` and `>` on one, and
+a correction appended below the statement it corrects leaves that statement
+standing for whoever reads only it. Never delete or overwrite a concept (the
+guard refuses). After re-checking one flagged `[sources changed]`, `okf.py
+verified <file>` records it. Link another as `[title](<name>.md)`. Read the
+relevant concept before writing a probe or a benchmark. It holds how to measure
+and test, not what was decided (`DECISIONS`), what was examined and left alone
+(`REJECTED`), or facts about the installation (`STATE/project.md`). Do not
+prune it to save space: the target for `LOOP_NOTES` is exactly why it exists.
 
 ## Verification gates
 

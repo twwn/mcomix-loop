@@ -36,7 +36,7 @@ awk '
     /^## /                             { skip = 0 }
     /^## Leads worth picking up/       { keep = 1 }
     /^## Prompt corrections/           { print; print ""; print "None."; keep = 0; next }
-    keep && /^[[:space:]]+(Loop:|Checkout:|This machine:|Published release |Export gate:)/ { next }   # one checkout, not a gate number
+    keep && /^[[:space:]]+(Loop:|[Cc]heckout[: ]|[Tt]his machine[: ]|older numbers |GTK source |Published release |Export gate:)/ { next }   # one checkout, not a gate number
     # The count ends the gate numbers; what the loop wrote below it is about its own runs.
     keep && /^Quiet iterations:/ { print "Quiet iterations: 0"; print ""; skip = 1; next }   # a fresh chain has counted nothing, and has no sweep open
     skip { next }
