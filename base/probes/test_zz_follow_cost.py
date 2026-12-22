@@ -7,6 +7,7 @@ in DBDIR (default: the loop's scratch, on a real disk, since a commit
 on tmpfs costs no fsync).  Prints PROBE lines.
 """
 import os
+import pwd
 import shutil
 import sqlite3
 import time
@@ -21,7 +22,8 @@ from mcomix.library import backend
 BOOKS = int(os.environ.get('BOOKS', '2000'))
 DBDIR = os.environ.get(
     'DBDIR',
-    os.path.expanduser('~/.claude/skills/mcomix-loop/state/scratch/followcost'))
+    os.path.join(pwd.getpwuid(os.getuid()).pw_dir,  # HOME is the test's own
+                 '.claude/skills/mcomix-loop/state/scratch/followcost'))
 
 
 class FollowCostProbe(MComixTest):

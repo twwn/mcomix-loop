@@ -5,7 +5,7 @@ tags: [code]
 sources:
   - { resource: "repo:test/test_copies.py" }
   - { resource: "repo:mcomix/dialog.py" }
-generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-13T03:20:00Z" }
+generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-13T10:59:33Z" }
 ---
 
 # Cross-file copies, class families and redundant tests
@@ -33,3 +33,4 @@ Used for the test review at 6090 tests (it gave 5041, 344fd0e4..d9e28d1a). Files
 - In zsh, `for r in "6 9"; do run.py $r` passes "6 9" as one argument; write `${=r}`.
 
 A mutant that survives the file's tests may still die in the suite (WebP Stop died only by the whole of test_library_dialog), so run the whole test file before calling it a survivor.
+- (at 860cfff3) **Test review 2** at 5098 tests (5082 passed; the user asked, the suite had not grown by a tenth). Files in `SCRATCH/testreview2/`; one.sh needs the full sealed prefix (`sealed.sh env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -d ... timeout -k 5 60`), and the per-file coverage runs in fifths so each Bash call stays under 170 s (each slice under 60 s). Per-function coverage contexts merge the generated ArchiveFormat classes, and per-nodeid contexts lost data on Python 3.14: measure each generated class in a coverage run of its own. Result: 246 identical-coverage groups, 343 extra tests, only 2 redundant on reading the assertions; 7 menu tests on one main window each merged; the suite left at 5071. The slowest tests are GTK set-up (MainWindowTest 365 tests, 31 CPU-s) and about 3 s of deliberate negative waits; nothing sleeps long.

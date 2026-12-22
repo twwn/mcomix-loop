@@ -5,6 +5,7 @@
 # far ahead that the extractor has not reached, timing how long that
 # page takes to be available and how long page 1 took. Delete afterwards.
 import os
+import pwd
 import time
 
 from . import MComixTest, pump, wait_for
@@ -15,7 +16,8 @@ from mcomix import constants, icons, main
 # BOOK, or big60.cbz where a personal or a project install keeps it.
 BOOK = os.environ.get('BOOK') or next(
     (path for path in (
-        os.path.expanduser('~/.claude/skills/mcomix-loop/state/probes/big60.cbz'),
+        os.path.join(pwd.getpwuid(os.getuid()).pw_dir,  # HOME is the test's own
+                     '.claude/skills/mcomix-loop/state/probes/big60.cbz'),
         os.path.join(os.getcwd(), '.claude/skills/mcomix-loop/state/probes/big60.cbz'))
      if os.path.exists(path)), 'big60.cbz')
 

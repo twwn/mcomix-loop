@@ -5,7 +5,7 @@ tags: [testing]
 sources:
   - { resource: "repo:mcomix/constants.py" }
   - { resource: "repo:test/__init__.py" }
-generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-06T12:15:00Z" }
+generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-15T20:49:40Z" }
 ---
 
 - **`MComixTest` is the base class for any ad-hoc script.** `mcomix/constants.py` resolves `CONFIG_DIR`, `DATA_DIR` and about ten derived paths **at import time**, so setting `HOME` and the `XDG_*` variables is not enough; the constants have to be reassigned, and `test/__init__.py` already does it correctly. Getting this wrong has destroyed a preferences file, the keybindings and the bookmarks (a bare script building a `MainWindow` writes them all on `terminate_program()`) and leaked test files into the reader's recently-used list. Run one with `unittest.main(argv=[sys.argv[0], 'Probe'])` and then `os._exit(0)`: leaving the GTK main loop does not end the process, because MComix' worker threads are not daemons, and `os._exit` does not flush, so flush stdout first.
@@ -24,3 +24,7 @@ generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-06T12:15:00Z" }
 
 - (at 77a1ec1c) **A book id is no proof a row was kept.** The Book table has no AUTOINCREMENT, so SQLite gives a new row max(rowid)+1: books removed and added again after the highest rows went get the same ids back. A probe of moves across watched folders read "ids 1 to 300 kept" as followed, when every row had been removed and inserted anew. Prove a follow by patching `type(dialog.backend).update_book_path` (LibraryBackend is a factory function, not the class) or `file_actions.follow_book` and counting calls, or by a collection or last-read row that must survive.
 - (at 75f89a69) **A private bus goes inside xvfb-run, never around it**: `dbus-run-session -- xvfb-run ... python3 probe.py` gives the bus daemon the session's real `DISPLAY`, and every service it activates inherits it: a Gtk.PrintOperation probe activated xdg-desktop-portal and xdg-desktop-portal-gtk that way, whose print dialog could open on the user's screen. Write `xvfb-run -d ... dbus-run-session -- timeout ... python3 probe.py`, and `env -u DISPLAY -u WAYLAND_DISPLAY` before it. Also: GTK 4.24, unsandboxed, sends Gtk.PrintOperation's PRINT_DIALOG to the print portal whenever one answers on the bus, so a probe of GTK's own print dialog needs a bus without portals (GDK_DEBUG=no-portals), and a tab added by create-custom-widget is not shown in the portal's dialog.
+
+## An assertion inside a main-loop callback does not fail the test (added at b3c816dd)
+
+PyGObject prints an exception raised in a GLib.timeout_add or idle callback and carries on, so an `assert` inside one fails nothing, and whatever the callback was to do after it never happens. A test that waits inside a nested loop (save_progress.waiting() runs one until its work is finished) then hangs to the timeout: the step that was to end the work raised first. End the work in a `finally` around the step, record what the step saw, and assert after the loop returns (test_save_progress.py WaitingTest._wait). A wait that is expected to run out (nothing may change) goes under `self.assertWarns(WaitGaveUp)`, which states it and keeps the warning out of the summary.

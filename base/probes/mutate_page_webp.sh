@@ -1,8 +1,8 @@
 #!/bin/sh
 # Each mutation of archive_packer.py must fail at least one WebP test.
-cd /tmp/mcomix-git || exit 1
+[ -f mcomix/constants.py ] || { echo "run it from the checkout" >&2; exit 1; }
 F=mcomix/archive_packer.py
-B=/tmp/claude-1000/-tmp-mcomix-git/1950fe01-06ea-47b2-9a79-9226681a220e/scratchpad/packer.bak
+B=$(mktemp)
 cp "$F" "$B"
 run() {
     cp "$B" "$F"

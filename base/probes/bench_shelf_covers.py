@@ -125,13 +125,21 @@ class Probe(MComixTest):
         book_area._BookArea.display_covers = display_covers
         get_pixbuf_cache().invalidate_all()
         if DROP:
-            covers = constants.LIBRARY_COVERS_PATH
-            if os.path.isdir(covers):
-                for name in os.listdir(covers):
-                    fd = os.open(os.path.join(covers, name), os.O_RDONLY)
-                    os.fsync(fd)
-                    os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
-                    os.close(fd)
+            os.sync()
+            for covers in (constants.LIBRARY_COVERS_PATH,
+                           constants.LIBRARY_COVERS_SIZED_PATH):
+                if os.path.isdir(covers):
+                    for name in os.listdir(covers):
+                        fd = os.open(os.path.join(covers, name), os.O_RDONLY)
+                        os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+                        os.close(fd)
+                    import subprocess
+                    names = [os.path.join(covers, n) for n in os.listdir(covers)]
+                    out = subprocess.run(['fincore', '-n', '-b', '-o', 'RES'] + names,
+                                         capture_output=True, text=True).stdout.split()
+                    print('dropped %s: %d files, %d bytes still cached'
+                          % (os.path.basename(covers), len(names),
+                             sum(int(x) for x in out)), flush=True)
         profile = None
         if PROFILE and label != 'cold':
             import cProfile
@@ -145,12 +153,20 @@ class Probe(MComixTest):
             wait_for(lambda: window._shelf is not None
                      and window._shelf.get_visible(), 20)
             if profile is not None:
-                wait_for(lambda: bool(asks), 20)
+                if os.environ.get('PROFILE_FIRST') == '1':
+                    wait_for(lambda: bool(finished), 20)
+                else:
+                    wait_for(lambda: bool(asks), 20)
                 profile.disable()
                 import pstats
                 stats = pstats.Stats(profile, stream=sys.stdout)
-                stats.sort_stats('cumulative').print_stats(
-                    'mcomix|gi.repository|sqlite|method', 60)
+                if os.environ.get('PROFILE_FIRST') == '1':
+                    stats.sort_stats('tottime').print_stats(25)
+                    stats.sort_stats('cumulative').print_stats(
+                        'mcomix', 40)
+                else:
+                    stats.sort_stats('cumulative').print_stats(
+                        'mcomix|gi.repository|sqlite|method', 60)
             area = window._shelf.book_area
             covers = area._covers
 

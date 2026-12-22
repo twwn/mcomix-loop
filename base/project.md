@@ -24,6 +24,6 @@ A hash here is a pointer, not an identity: the loop never rewrites history, but 
 
 Do not reopen without asking.
 
-1. **Deprecations.** Fifteen names are reached (840d5c6d), all accounted for, and none can go: eleven `Gtk.FileChooser.*`, because `Gtk.FileDialog` is modal-only and MComix embeds a chooser, and the `wip/file-browser` branch that replaces it stays out; four `GdkPixbuf.PixbufAnimation*`, the last-resort decoder for a tree without glycin (the Windows build of GTK) and a file Pillow will not open, which GTK deprecated with nothing in its place. Two more, asyncio's from `gi.events`, are filtered in `test/pytest.ini` since 754140ea.
+1. **Deprecations.** Four names are reached (counted in the suite's log of 2026-12-21), all accounted for, and none can go: `GdkPixbuf.PixbufAnimation.new_from_file` and `.get_iter`, `GdkPixbuf.PixbufAnimationIter.get_delay_time` and `.get_pixbuf`, the last-resort decoder for a tree without glycin (the Windows build of GTK) and a file Pillow will not open, which GTK deprecated with nothing in its place. The eleven `Gtk.FileChooser.*` names are gone: File > Open and the library's Add… use MComix's own `mcomix/file_browser.py`, and the `wip/file-browser` branch stays unmerged. Two more, asyncio's from `gi.events`, are filtered in `test/pytest.ini` since 754140ea.
 2. **Typing.** mypy runs at `--strict` plus `disallow_any_explicit` and reports nothing.
 3. **Dialogs freed on close** (aa498a4f): every dialog lets go of itself when it closes; `test/test_dialog_freed.py` holds it there.

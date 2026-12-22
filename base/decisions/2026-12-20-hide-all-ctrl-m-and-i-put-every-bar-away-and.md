@@ -1,0 +1,9 @@
+---
+type: Ruling
+title: "Hide all: CTRL+M and I put every bar away and bring them back; bar items stay usable while it is on"
+tags: [program]
+generated: { by: mcomix-loop/claude, at: "2026-12-20T20:23:38Z" }
+replaces: [2026-12-20-bar-items-while-hide-all-is-on-usable-unticked]
+---
+
+Hide all (the action hide_all) has the default keys I and CTRL+M. Each press turns it on or off: on, every bar is put away; off, each bar whose own preference ('show menubar', 'show toolbar', 'show statusbar', 'show scrollbar', 'show thumbnails') is on comes back, and no bar's preference is changed by it, so the same key always restores what the reader set. CTRL+M is there because I is search text over the library's covers, and because a key that ends Hide all has to start it again. The menubar has no default key; it can be given one in the Shortcuts tab. Preferences files before configuration format 16 queue moving CTRL+M off the menubar where it still holds it, and onto Hide all where no action holds it, leaving a key the reader gave another action by hand. While Hide all has the bars put away (the preference 'hide all' in a window, or Hide all in fullscreen), the items for the menubar, toolbar, statusbar, scrollbars and thumbnails under View > Toolbars, and any keys given to them, stay usable; their ticks show what is on screen, so they are unticked while the bars are away. Choosing one shows that bar, turns its preference on, and ends Hide all: in a window it turns 'hide all' off; in fullscreen it ends Hide all until fullscreen is left, leaving 'hide all' and 'hide all in fullscreen' as they are. The other bars come back as their preferences say. A Ctrl+M that remembers what it ended, and returns to Hide all or else shows the menubar alone, was declined: one key with two meanings by a state not on screen, where Hide all already restores the bars without any memory.

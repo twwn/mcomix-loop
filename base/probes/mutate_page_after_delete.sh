@@ -1,7 +1,7 @@
 #!/bin/sh
 # Each replacement of the page remove_pages() shows must fail the test.
-cd /tmp/mcomix-git || exit 1
-P=/tmp/claude-1000/-tmp-mcomix-git/1950fe01-06ea-47b2-9a79-9226681a220e/scratchpad
+[ -f mcomix/constants.py ] || { echo "run it from the checkout" >&2; exit 1; }
+P=$(mktemp -d)
 F=mcomix/file_actions.py
 cp "$F" "$P/fa.bak"
 check() {

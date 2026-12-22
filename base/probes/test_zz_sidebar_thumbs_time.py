@@ -10,6 +10,7 @@ THREADS sets "max threads" (0, the default, one per processor).
 Copy into test/ and run with pytest -s under xvfb-run."""
 import collections
 import os
+import pwd
 import shutil
 import time
 import traceback
@@ -19,7 +20,7 @@ from . import MComixTest, pump, wait_for
 from mcomix import constants, icons, main, thumbbar, thumbnail_list
 from mcomix.preferences import prefs
 
-BOOK = os.path.join(os.path.expanduser('~'), '.claude', 'skills', 'mcomix-loop',
+BOOK = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, '.claude', 'skills', 'mcomix-loop',
                     'state', 'probes', 'big60.cbz')
 WATCHED = ((thumbbar.ThumbnailSidebar, 'resize'),
            (thumbbar.ThumbnailSidebar, 'clear'),

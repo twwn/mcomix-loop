@@ -7,6 +7,7 @@ database lies in DBDIR (default: the loop's scratch, on a real disk,
 since a commit on tmpfs costs no fsync).  Prints PROBE lines.
 """
 import os
+import pwd
 import shutil
 import sqlite3
 import time
@@ -20,7 +21,8 @@ BOOKS = int(os.environ.get('BOOKS', '17000'))
 SERIES = int(os.environ.get('SERIES', '300'))
 DBDIR = os.environ.get(
     'DBDIR',
-    os.path.expanduser('~/.claude/skills/mcomix-loop/state/scratch/scancost'))
+    os.path.join(pwd.getpwuid(os.getuid()).pw_dir,  # HOME is the test's own
+                 '.claude/skills/mcomix-loop/state/scratch/scancost'))
 
 
 class ScanCostProbe(MComixTest):

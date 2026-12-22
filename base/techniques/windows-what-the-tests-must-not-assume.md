@@ -8,7 +8,7 @@ sources:
   - { resource: "repo:test/test_page_image.py" }
   - { resource: "repo:test/test_properties_dialog.py" }
   - { resource: "repo:test/test_main_window.py" }
-generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-13T01:27:00Z" }
+generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-15T13:58:56Z" }
 ---
 
 From the first Windows CI run (7d665a52, 123 failed, 14 errors) and the fixes after it:
@@ -42,3 +42,8 @@ From the first Windows CI run (7d665a52, 123 failed, 14 errors) and the fixes af
 - (at 16986373) **GLib sets `standard::is-backup` from a trailing "~" on Unix alone**: under Wine "old~" came back not a backup. The file browser goes by the name as well. Search results' relative paths use os.sep; places list `os.listdrives()` on Windows, not "\\".
 
 - **Gtk.MountOperation hangs the windows-tests job** (0223085b, 2026-12-13). Constructing one makes a synchronous D-Bus proxy on the session bus (org.gtk.MountOperationHandler); on the GitHub Windows runner that waited until the job was cancelled, the faulthandler dump naming file_browser._mount_operation(). Under Wine the same test passed in 0.5 s, so Wine does not show it. Anything that touches the session bus on Windows (Gtk.MountOperation, Gio.bus_get_sync, a GDBusProxy) is suspect: keep it off the Windows path, and read the "Timeout (0:01:00)!" dump in the job log (`gh run view <id> --log`, available once the run ends or is cancelled).
+
+- (2026-12-15, at 2f12eaa2) **Windows' Python has errno.EDQUOT**: the MSYS2 UCRT64 Python under Wine prints `win32 10069 28` for `sys.platform, errno.EDQUOT, errno.ENOSPC` (CPython maps the Winsock WSAEDQUOT). A `getattr(errno, 'EDQUOT', ...)` guard is dead code. Check such a claim this way: `sealed.sh env -u WAYLAND_DISPLAY WINEPREFIX=$W/wineprefix WINEDEBUG=-all xvfb-run -d -s "-screen 0 1280x1024x24" timeout -k 5 60 wine "$W/msys/root/ucrt64/bin/python3.exe" -I -c "..."` with `W=STATE/scratch/wine`; the guard refuses Wine unsealed.
+- (2026-12-15, at 67f049a0) **Case on a case-blind file system**: the open book is kept as `tools.disk_spelling()` spells it; the library stores a path as given (abspath only). Compare the two with `tools.same_path()`, and in a test patch `tools._CASE_BLIND` to True to see the Windows behaviour on Linux; Wine has it True already.
+- (added at 6e2ef97e) **A directory junction is not a symbolic link.** os.path.islink() and DirEntry.is_dir(follow_symlinks=False) take it for a plain folder, and os.walk() goes into it; os.path.isjunction() and DirEntry.is_junction() (Python 3.12) tell it apart. A walk that passes over linked folders checks both (tools.walk_outside_trash, file_provider's shelf walk and _is_folder, since 0f513b19). test.junction(test, target, link) makes a real one with _winapi.CreateJunction and skips off Windows; Wine makes and reports them as Windows does (islink False, isjunction True, os.walk enters).
+- (added at 6e2ef97e) **A file MComix has just written, or a program has just read, is removed or renamed through portability.once_closed() / rename_once_closed()**, since a virus scanner holds it for a moment; a bare os.unlink() in a finally clause fails the page. Audit: `git grep -nE "os\.(unlink|remove)\(" -- mcomix` and read each hit (REJECTED holds the 79098bff run). test.removal_held_once(*patterns) and replace_held_once() have os.remove/os.unlink or os.replace refuse once with winerror 32, on Linux as well.

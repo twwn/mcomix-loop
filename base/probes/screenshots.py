@@ -6,7 +6,8 @@ Run from the checkout:
 Opens test/files/pepper-and-carrot at pages 2-3 in double page mode, at
 1280x800, and writes <outdir>/mcomix-mainwindow.png; then fills a
 library with four books cut from the same archive, each starting on
-another page, and writes <outdir>/mcomix-library.png at 800x540;
+another page, and writes <outdir>/mcomix-library.png: the main window
+at 960x620 showing it, with the list of collections;
 Probe.test_continuous writes <outdir>/mcomix-continuous.png, pages 2-3
 as one strip at 60 per cent width.  All
 are full colour: run pngquant --speed 1 on them before committing.
@@ -28,6 +29,8 @@ from mcomix import constants, icons, keybindings, main, theme  # noqa: E402
 from mcomix.preferences import prefs  # noqa: E402
 
 SHELF = (1800, 1230)
+LIBRARY = (960, 620)
+EDITOR = (960, 540)
 BOOK = os.path.join(os.getcwd(), 'test', 'files', 'pepper-and-carrot',
                     'Pepper-and-Carrot_E01_The-Potion-of-Flight.cbz')
 
@@ -120,17 +123,76 @@ class Probe(MComixTest):
             main.set_main_window(None)
             pump(2000)
 
+    def test_edit_archive(self):
+        """The archive editor in the place of the pages, three pages
+        selected, in the light scheme, at EDITOR:
+        mcomix-edit-archive.png."""
+        from mcomix import edit_panel
+        for directory in (constants.CONFIG_DIR, constants.DATA_DIR,
+                          constants.THUMBNAIL_PATH):
+            os.makedirs(directory, exist_ok=True)
+        prefs['colour scheme'] = theme.LIGHT
+        prefs['show toolbar'] = True
+        prefs['show menubar'] = True
+        prefs['show statusbar'] = True
+        prefs['show thumbnails'] = False
+        prefs['window width'], prefs['window height'] = EDITOR
+        theme.follow_theme()
+        icons.load_icons()
+        keybindings._manager = None
+        window = main.MainWindow(open_path=BOOK)
+        main.set_main_window(window)
+        try:
+            window.set_decorated(False)
+            window.set_default_size(*EDITOR)
+            window.present()
+            pump(2000)
+            wait_for(lambda: window.imagehandler.get_number_of_pages() > 2,
+                     10)
+            edit_panel.open_editor(None, window)
+            pump(2000)
+            panel = window.built_panel(edit_panel.EditPanel)
+            grid = panel._image_area._grid
+            wait_for(lambda: grid.model.get_n_items() > 3, 10)
+            wait_for(lambda: all(item.thumbnail is not None
+                                 for item in grid.each_item()), 20)
+            grid.select_positions([1, 2, 3])
+            subprocess.run(['xdotool', 'mousemove', '1900', '1060'])
+            wait_for(lambda: False, seconds=3)
+            pump(2000)
+            print('editor', window.get_width(), window.get_height(),
+                  flush=True)
+            raw = os.path.join(OUT, 'raw.png')
+            subprocess.run(['import', '-window', 'root', raw], check=True)
+            subprocess.run(['magick', raw, '-crop', '%dx%d+0+0' % EDITOR,
+                            '+repage',
+                            os.path.join(OUT, 'mcomix-edit-archive.png')],
+                           check=True)
+            os.remove(raw)
+        finally:
+            window.terminate_program()
+            window.destroy()
+            main.set_main_window(None)
+            pump(2000)
+
     def test_library(self):
+        """The main window with no book open, in the light scheme: the
+        library in the place of the pages, with the list of collections
+        beside the covers, at LIBRARY: mcomix-library.png."""
         import zipfile
         from mcomix import constants as consts
-        from mcomix.library import main_dialog
+        from mcomix.library import backend as library_backend
+        from mcomix.library import view as library_view
         for directory in (consts.CONFIG_DIR, consts.DATA_DIR,
                           consts.THUMBNAIL_PATH):
             os.makedirs(directory, exist_ok=True)
         prefs['colour scheme'] = theme.LIGHT
-        prefs['lib window width'] = 800
-        prefs['lib window height'] = 540
+        prefs['show toolbar'] = True
+        prefs['show menubar'] = True
+        prefs['show statusbar'] = True
+        prefs['window width'], prefs['window height'] = LIBRARY
         prefs['library cover size'] = 150
+        prefs['show library sidebar'] = True
         prefs['last library collection'] = consts.COLLECTION_ALL
         theme.follow_theme()
         icons.load_icons()
@@ -146,49 +208,59 @@ class Probe(MComixTest):
                     for name in pages[start:]:
                         book.writestr(name, source.read(name))
                 books.append(path)
+        backend = library_backend.LibraryBackend()
+        for name in ('Manga', 'Western', 'Pepper&Carrot'):
+            backend.add_collection(name)
+        pepper = backend.get_collection_by_name('Pepper&Carrot').id
+        for path in books:
+            backend.add_book(path, pepper)
+        if os.environ.get('SHOT_FOLDERS'):
+            # The Folders section: the books' folder watched.
+            backend.watchlist.add_directory(self.tmp_dir)
+            prefs['last library collection'] = consts.COLLECTION_FOLDERS
+        backend.close()
         window = main.MainWindow()
         main.set_main_window(window)
-        pump(2000)
         try:
-            main_dialog.open_dialog(None, window)
+            window.set_decorated(False)
+            window.set_default_size(*LIBRARY)
+            window.present()
             pump(2000)
-            dialog = main_dialog._dialog
-            dialog.set_decorated(False)
-            backend = dialog.backend
-            for name in ('Manga', 'Western', 'Pepper&Carrot'):
-                backend.add_collection(name)
-            pepper = backend.get_collection_by_name('Pepper&Carrot').id
-            for path in books:
-                backend.add_book(path, pepper)
-            dialog.collection_area.display_collections()
-            area = dialog.book_area
-            area.display_covers(consts.COLLECTION_ALL)
+            wait_for(lambda: window.panel_shown(
+                library_view.LibraryView) is not None, 10)
+            view = window.panel_shown(library_view.LibraryView)
+            area = view.book_area
             covers = area._covers
             wait_for(lambda: covers.model.get_n_items() == len(books), 10)
             wait_for(lambda: all(item.thumbnail is not None
                                  for item in covers.each_item()), 20)
+            if os.environ.get('SHOT_FOLDERS'):
+                tree = view.collection_area._list
+                for row in list(tree.each_row()):
+                    if row.collection == consts.COLLECTION_FOLDERS:
+                        tree.toggle_expanded(row)
             covers.select_positions([1])
             area._mark_books(True)
             pump(2000)
-            covers.select_positions([])
-            pump(2000)
             wait_for(lambda: all(item.thumbnail is not None
                                  for item in covers.each_item()), 20)
-            dialog.present()
+            # None selected: the status bar counts the books rather than
+            # naming the temporary folder one is in.
+            covers.select_positions([])
             # Off the window, or a tooltip stands in the shot.
             subprocess.run(['xdotool', 'mousemove', '1900', '1060'])
-            wait_for(lambda: False, seconds=2)
-            print('library', dialog.get_width(), dialog.get_height(),
+            wait_for(lambda: False, seconds=3)
+            pump(2000)
+            print('library', window.get_width(), window.get_height(),
                   [item.thumbnail is not None for item in covers.each_item()],
                   flush=True)
             raw = os.path.join(OUT, 'raw.png')
             subprocess.run(['import', '-window', 'root', raw], check=True)
-            subprocess.run(['magick', raw, '-crop', '%dx%d+0+0' % (
-                dialog.get_width(), dialog.get_height()), '+repage',
-                os.path.join(OUT, 'mcomix-library.png')], check=True)
+            subprocess.run(['magick', raw, '-crop', '%dx%d+0+0' % LIBRARY,
+                            '+repage', os.path.join(OUT, 'mcomix-library.png')],
+                           check=True)
             os.remove(raw)
         finally:
-            main_dialog._close_dialog()
             window.terminate_program()
             window.destroy()
             main.set_main_window(None)
