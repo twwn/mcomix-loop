@@ -41,6 +41,10 @@
 # lenses against the window, and a sweep that ran one is left out of the
 # estimate below. `done` adds the tier to the lens's line in sweeps.log.
 #
+# A lens with an `Alone:` line in sweep.md runs in a sweep of its own: once it
+# has rested longest of the lenses due, it is the only one taken, and until
+# then it waits while the others run. Named, it must be named alone.
+#
 # With SWEEP_FEATURES=1 the feature lenses in sweep.md join them, under a brief
 # of their own. A sweep takes at most one unless it is named, and one rests after
 # every run that reported, whatever it left: such a lens nearly always finds
@@ -93,6 +97,8 @@ feature_lenses() { [ "$SWEEP_FEATURES" != 1 ] || section "## The feature lenses"
 lenses() { audit_lenses; feature_lenses; }
 FEATURES=" $(feature_lenses | tr '\n' ' ')"
 is_feature() { [[ "$FEATURES" == *" $1 "* ]]; }
+# A lens whose section has an `Alone:` line runs in a sweep of its own.
+alone() { section "### $1" "$DOC" | grep -q '^Alone:'; }
 
 # A lens's runs that reported, from sweeps.log, as one tab-separated line: the
 # last one's time (0 for never) and commit, the empty runs in a row at the end,
@@ -163,7 +169,22 @@ sort_lenses() {
     [ ${#scouts[@]} -eq 0 ] || scout=$(printf '%s\n' "${scouts[@]}" | sort -s -n -k1,1 | head -n 1 | cut -f2)
     if [ -n "$scout" ] && [ "$room" -le 1 ] && [ ${#rows[@]} -gt 0 ]; then scout=""; fi
     [ -z "$scout" ] || room=$((room - 1))
-    [ ${#rows[@]} -eq 0 ] || mapfile -t due_out < <(printf '%s\n' "${rows[@]}" | sort -s -n -k1,1 | head -n "$room" | cut -f2)
+    # A lens that runs alone (`timing`: beside other auditors no time means
+    # anything) takes a sweep of its own once it has rested longest of those
+    # due, and waits till then; the others meanwhile go on as usual.
+    local -a order=()
+    [ ${#rows[@]} -eq 0 ] || mapfile -t order < <(printf '%s\n' "${rows[@]}" | sort -s -n -k1,1 | cut -f2)
+    if [ ${#order[@]} -gt 0 ] && alone "${order[0]}"; then
+        due_out=("${order[0]}")
+        return 0
+    fi
+    for lens in "${order[@]}"; do
+        if alone "$lens"; then
+            rest_out+=("$lens (due, and waits: it runs in a sweep of its own once it has rested longest of the lenses due)")
+        elif [ ${#due_out[@]} -lt "$room" ]; then
+            due_out+=("$lens")
+        fi
+    done
     [ -z "$scout" ] || due_out+=("$scout")
 }
 
@@ -375,6 +396,11 @@ start() {
     else
         chosen=("${due[@]}")
         [ ${#chosen[@]} -gt 0 ] || die "no lens is due"
+    fi
+    if [ ${#chosen[@]} -gt 1 ]; then
+        for lens in "${chosen[@]}"; do
+            alone "$lens" && die "$lens runs in a sweep of its own: name it alone, or the others without it"
+        done
     fi
     # The first that fit the 5-hour window: in the order named, or the longest
     # rested first with the feature lens last.

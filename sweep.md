@@ -45,6 +45,10 @@ the lenses from here.
      once took the 5-hour window from 14% to 99% in ten minutes. Pass the model
      to `Agent` as `start` printed it, so that `STATE/sweeps.log` holds what ran.
 
+   A lens with an `Alone:` line (`timing`) runs in a sweep of its own. `start`
+   takes it alone once it has rested longest of the lenses due, and leaves it
+   waiting until then; named, it is named alone.
+
    Name only lenses that are due, unless the user names another: a resting or
    retired lens then runs, and `start` says so.
 2. One `Agent` call per line, all in one message: `subagent_type`
@@ -329,6 +333,55 @@ all on the parts of a dialog no test clicks: a test that calls the handler at
 (0, 0) cannot see which part was clicked.
 
 Read first: `checking-what-the-port-changed.md`, `pygobject-introspection-traps.md`, `a-real-click-drag-or-key-under-xvfb-xdotool.md`, `a-click-into-an-unfocused-window-focus-first.md`, `a-gtk-entry-in-a-dialog-selects-all-of-itself.md`, `hidpi-gdk-scale-under-xvfb.md`, `a-wayland-compositor-for-a-probe-headless-sway.md`.
+
+### wayland
+
+What the suite cannot see: it runs on X11 under Xvfb, and most Linux desktops run
+MComix on Wayland. Start with the test files that open a window, under `cage`
+instead of `xvfb-run`: a test that passes on X and fails there is either a lead
+or an assumption of the test's, and the report says which. Then what no test
+does, with real events: keys held and combined (`wtype`), a click, a pointer at
+rest and one that moves (`vptr.py`), where a popover, menu or dialog lands and
+what has the focus after it closes, the pointer hiding in fullscreen, a page
+copied and pasted, the window's size and state kept over a restart, a fractional
+scale. `cage` first, `sway` for what cage lacks. What the compositor decides and
+GTK only reports is no lead.
+
+Read first: `a-wayland-compositor-for-a-probe-headless-sway.md`, `a-real-click-drag-or-key-under-xvfb-xdotool.md`, `a-click-into-an-unfocused-window-focus-first.md`.
+
+### timing
+
+This lens runs in a sweep of its own, so here, unlike in point 2 above, a time
+means something. Time the reader waits, found by sampling:
+`py-spy record --nonblocking` slows nothing down and names the thread, where
+cProfile inflated small calls up to thirtyfold. Take what a reader does often,
+with large input and with options that are off by default: the start, opening a
+long book, turning pages with enhancement, rotation or double page on, the
+library opened, searched and sorted with thousands of books, a scan, the
+thumbnails, the editor. A lead has the wall-clock time measured without a
+profiler, over several runs, the share py-spy gives the function, and what the
+fix would save. Work on a thread that keeps nobody waiting, or a saving smaller
+than the runs differ, is no lead. `REJECTED` holds many timed places: grep it
+for the function first.
+
+Alone: beside other auditors no time it takes means anything.
+
+Read first: `a-page-turn-timed-and-profiled.md`, `a-cold-page-turn.md`, `a-library-of-10000-books-timed.md`, `library-covers-at-a-start-how-to-time-them.md`.
+
+### catalogues
+
+The 24 translations, read with `polib` and never saved with it. What
+`test_messages.py` does not hold already: a msgstr that says something other than
+its msgid, above all where several msgids share one msgstr or a neighbour's was
+copied; one term translated in two ways within a language, or unlike GTK's own
+catalogue; a key, a menu path or an option named otherwise than the interface in
+that language names it; a plural form that repeats the singular where the
+language has another; a colon, an ellipsis or an access key lost. Compare
+mechanically over all languages first, then read what stands out. No native
+speaker has reviewed them, so a lead shows the evidence: the other catalogue, the
+other msgstr, the label it names. Taste is no lead.
+
+Read first: `translations-template-catalogues-merging.md`.
 
 ### docs
 

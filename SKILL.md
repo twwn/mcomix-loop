@@ -265,8 +265,10 @@ concept: a net, not the plan.
    what it prints now with what the notes say it printed: the iteration that
    made the claim believed it, and a wrong claim compounds. Only a claim with
    no runnable command ("the menu is unchanged") goes to a general-purpose
-   subagent in the foreground, given the hash, the claim and the relevant
-   technique and nothing else, so it re-derives the check in a clean context.
+   subagent in the foreground, given the hash, the claim put as a question
+   ("does <hash> change the menu?") and the relevant technique and nothing
+   else, so it re-derives the check in a clean context: one handed a finding
+   to check confirms it.
 
 5. **Re-check a lead's evidence before working it.** First `grep -n` its
    file and function in `REJECTED`: a place already examined and left alone

@@ -123,7 +123,7 @@ cd <checkout> && claude --settings ~/.claude/skills/mcomix-loop/loop-settings.js
 /loop /mcomix-loop                 # or: /loop /mcomix-loop do the three leads
 ```
 
-`loop-settings.json` applies to the loop's session only. It keeps out of every request what the loop never uses: the claude.ai connectors with their tools, the skills synced from claude.ai, and the bundled skills other than `/loop`, which you can still type. On 2.1.337 that was about 44,000 characters per request, some 11,000 tokens. Its keys are those of 2.1.337; an older Claude Code may not know them.
+`loop-settings.json` applies to the loop's session only. It keeps out of every request what the loop never uses: the claude.ai connectors with their tools, the skills synced from claude.ai, and the bundled skills other than `/loop`, which you can still type. On 2.1.337 that was about 44,000 characters per request, some 11,000 tokens. It also keeps the prompt cache for five minutes instead of an hour (`promptCacheTtl`, in effect on 2.1.358), since a write to the hour's cache costs more: of 10,340 pauses between two requests of the loop, 23 lasted between five minutes and an hour. An older Claude Code may not know these keys.
 
 At the first wakeup:
 
