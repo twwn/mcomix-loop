@@ -814,8 +814,9 @@ the fixed file aside into a new, empty folder under `SCRATCH`,
 `git checkout HEAD -- <file>`, confirm the test fails, copy it back by its
 name, confirm it passes, and read `git status --short` before staging: a
 `cp` of a reused folder's `*.py` once put older leftovers into the tree.
-**A test that fixes nothing is shown to bite**: break the code it covers, see
-it fail, restore the code.
+**A test that fixes nothing is shown to bite**: see it pass, break the code it
+covers, see it fail, restore the code. Only a failed test counts, here and for a
+mutant: not an error at collection, nor a run that found no test.
 
 **A test of something asynchronous reads the synchronous effect first.** A
 signal handler runs inside the emission, but a worker thread's answer comes
@@ -824,8 +825,11 @@ Assert what the call set before pumping, then pump and assert what the answer
 should have changed.
 
 **A refactor that claims to change nothing proves it.** The pass count is the
-same before and after. A move is compared mechanically: parse the old and new
-bodies with `ast` and confirm they are identical once the rename is undone.
+same before and after, which proves only what the tests ask. A move is compared
+mechanically: parse the old and new bodies with `ast` and confirm they are
+identical once the rename is undone. A rewrite is compared by its answers, the
+old code's beside the new one's over many inputs (the technique "Property
+checks").
 Before splitting anything, size it by coupling — how many attributes of the
 class each group reads, how many sibling methods it calls — and put that table
 in the commit message; a group that reaches back for most of the class is not

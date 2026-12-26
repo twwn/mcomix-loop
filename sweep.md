@@ -186,7 +186,8 @@ to the next, and the shell is zsh.
 
 The guard refuses what an auditor has no use for: writing outside `{PROBES}` and
 your report, any git command that is not a read, anything sent to GitHub. A
-refusal is not a puzzle to route around. Write nothing in your worktree.
+refusal is not a puzzle to route around. Write nothing in your worktree. Quote
+every file pattern, and never print the environment: it can hold a token.
 
 ## The scout
 
@@ -253,7 +254,8 @@ to the next, and the shell is zsh.
 
 The guard refuses what a scout has no use for: writing outside `{PROBES}` and
 your report, any git command that is not a read, anything sent to GitHub. A
-refusal is not a puzzle to route around. Write nothing in your worktree.
+refusal is not a puzzle to route around. Write nothing in your worktree. Quote
+every file pattern, and never print the environment: it can hold a token.
 
 ## The lenses
 
@@ -390,7 +392,9 @@ a condition negated, a call or step dropped (above all one after a Stop, a
 close or an error), a value or a signal's handler changed.
 `{PROBES_READY}/mutants.py` applies each mutant, runs its test files from the
 copy and puts the file back; give it every test file that imports the module.
-Hand mutants, not mutmut: a mutmut run outlasts what one call may take. A survivor is a lead when
+Hand mutants, not mutmut: a mutmut run outlasts what one call may take. Then a
+minute of `{PROBES_READY}/random_mutants.py` over the same modules, for what
+nobody doubted; name the modules no mutant touched. A survivor is a lead when
 a reader would meet what it breaks: say that in the reader's terms ("Stop stays
 clickable after the work has stopped"), with the mutant (file:line, old and
 new) and the command that printed its tests passing as the evidence. A mutant
