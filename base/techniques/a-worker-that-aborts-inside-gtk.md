@@ -5,7 +5,7 @@ tags: [gtk]
 sources:
   - { resource: "repo:test/test_library_dialog.py" }
   - { resource: "repo:test/test_main_window.py" }
-generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-03T16:45:00Z" }
+generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-25T01:58:56Z" }
 ---
 
 - **"worker 'gwN' crashed" with "Fatal Python error: Aborted"** and a C stack of `gtk_window_destroy` → `gtk_widget_unrealize` → `gsk_renderer_unrealize` → `g_assertion_message_expr` is a GSK renderer assertion under Xvfb, not MComix code. It took down `test_library_dialog.py::WatchListScanTest::test_closing_an_edited_watch_list_scans_the_library` once in four full runs at c9d0b9ce, and three runs of a clean export passed. The tests set no `GSK_RENDERER`. Record the stack and rerun on an export before blaming a change; the Python stack names only the line that destroyed a window.
@@ -26,3 +26,4 @@ Seventh sighting (2026-11-23): Tests run 45256985206 at 8ff9123f, gates (3.12), 
 - **The icon theme segfault's frames, named (core 124277, GTK 4.24.2):** real_choose_icon, icon_cache_lookup, _icon_cache_should_lru_cache (gtkicontheme.c:613) with `icon` NULL after `g_object_ref (icon)`. Likely cause, unproven: the cache holds icons without a reference, and one freed on a worker thread is found before its finalizer removes it. Open as GTK issue 8286. Not MComix'.
 - **The "Garbage-collecting" abort's frames, named (core 286446, GTK 4.24.2):** `gdkdisplay-x11.c:2568 assertion failed: (trap->end_sequence == 0)`, from gdk_x11_display_get_default_seat in gtk_window_finalize. Cause unknown; not the gsk_renderer_unrealize family.
 - **Prompts for fixing these upstream** are in SCRATCH/gtk-prompts (README.md there). Before saying a GTK bug is or is not fixed, compare the function at the crashing release's tag, at the maintenance branch's tip and at main (`gh api "repos/GNOME/gtk/contents/<file>?ref=<ref>" -H 'Accept: application/vnd.github.raw'`), and make sure the extract is not empty: md5 d41d8cd9 is an empty one, and zsh does not split `$list` (write `${=list}`). A merge request found by title may be for GTK 3: read its diff.
+- (at dc7a5566, 2026-12-25) **The setUp segfault an eighth time, and the first on the floors**: CI Tests 51703870144, attempt 1, job floors (Python 3.12.16, GTK 4.14), "worker 'gw0' crashed while running test_preferences_dialog.py::PreferencesDialogTest::test_pressing_it_forgets_the_answers_and_says_so", main thread in GLib iteration from pump() in MainWindowOpenTest.setUp (test/__init__.py:1680), after open_main_window, no C stack. The rerun passed. So it is neither one GTK version nor the file chooser's tests alone.

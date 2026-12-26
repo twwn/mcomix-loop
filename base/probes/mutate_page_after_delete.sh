@@ -1,6 +1,9 @@
 #!/bin/sh
 # Each replacement of the page remove_pages() shows must fail the test.
 [ -f mcomix/constants.py ] || { echo "run it from the checkout" >&2; exit 1; }
+# No .pyc of a mutant may stay in the checkout: one of the same size and second
+# as the file put back would be loaded in its place.
+export PYTHONDONTWRITEBYTECODE=1
 P=$(mktemp -d)
 F=mcomix/file_actions.py
 cp "$F" "$P/fa.bak"

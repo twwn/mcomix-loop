@@ -64,7 +64,7 @@
 * [A RAR page libunrar cannot read is read with an outside unrar or 7z](2026-11-28-a-rar-page-libunrar-cannot-read-is-read-with-an.md) - unconfirmed
 * [A shrink run short of room offers to delete the originals](2026-11-28-a-shrink-run-short-of-room-offers-to-delete-the.md) - unconfirmed, replaced
 * [Archives MComix writes may be repacked as size-optimised ZIP](2026-11-28-archives-mcomix-writes-may-be-repacked-as-size.md) - unconfirmed
-* [Books with damaged files are left alone unless the reader asks](2026-11-28-books-with-damaged-files-are-left-alone-unless.md) - unconfirmed
+* [Books with damaged files are left alone unless the reader asks](2026-11-28-books-with-damaged-files-are-left-alone-unless.md) - unconfirmed, replaced
 * [Duplicate search results can be put into a Duplicates collection](2026-11-28-duplicate-search-results-can-be-put-into-a.md) - unconfirmed
 * [Folder books are not added to the library](2026-11-28-folder-books-are-not-added-to-the-library.md) - unconfirmed
 * [Old library rows of books with no pictures stay](2026-11-28-old-library-rows-of-books-with-no-pictures-stay.md) - unconfirmed
@@ -73,7 +73,7 @@
 * [The page context menu holds its page actions in a Page submenu](2026-11-28-the-page-context-menu-holds-its-page-actions-in.md) - unconfirmed
 * [The page context menu keeps its book entries at the top level](2026-11-28-the-page-context-menu-keeps-its-book-entries-at.md) - unconfirmed, replaced
 * [The shrink ticks books by the share of the book they save](2026-11-28-the-shrink-ticks-books-by-the-share-of-the-book.md) - unconfirmed
-* [The space-saving commands chain through ticks in their confirmations](2026-11-28-the-space-saving-commands-chain-through-ticks.md) - unconfirmed
+* [The space-saving commands chain through ticks in their confirmations](2026-11-28-the-space-saving-commands-chain-through-ticks.md) - unconfirmed, replaced
 * [Videos in archives are not played](2026-11-28-videos-in-archives-are-not-played.md) - unconfirmed
 * [A move onto a taken name offers Rename beside Replace](2026-11-29-a-move-onto-a-taken-name-offers-rename-beside.md) - unconfirmed, replaced
 * [PDF support installs pymupdf-lite, not the PyMuPDF distribution](2026-11-30-pdf-support-installs-pymupdf-lite-not-the.md) - unconfirmed
@@ -91,7 +91,7 @@
 * [The library's covers are shown on the ground of the colour scheme](2026-12-04-the-library-s-covers-are-shown-on-the-ground-of.md) - unconfirmed, replaced
 * [A library book is the file its path leads to, symbolic links resolved](2026-12-05-a-library-book-is-the-file-its-path-leads-to.md) - unconfirmed, replaced
 * [Labels and messages end with the ellipsis character](2026-12-05-labels-and-messages-end-with-the-ellipsis.md) - unconfirmed
-* [The main window offers all three space-saving commands for the open book](2026-12-05-the-main-window-offers-all-three-space-saving.md) - unconfirmed
+* [The main window offers all three space-saving commands for the open book](2026-12-05-the-main-window-offers-all-three-space-saving.md) - unconfirmed, replaced
 * [Repack as ZIP keeps empty folders and comments of a ZIP, by a preference](2026-12-06-repack-as-zip-keeps-empty-folders-and-comments.md) - unconfirmed
 * [File dialogs: the desktop's for saving and folders, MComix's own browser for Open and Add books](2026-12-09-file-dialogs-the-desktop-s-for-saving-and.md) - unconfirmed, replaced
 * [The library's stored covers stay in the data folder](2026-12-09-the-library-s-stored-covers-stay-in-the-data.md) - unconfirmed
@@ -214,6 +214,13 @@
 * [Toolbar: a narrow window hides the least used buttons, pairs together and lasting greys first; no overflow button](2026-12-21-toolbar-a-narrow-window-hides-the-least-used.md) - unconfirmed
 * [Unwritten page changes are asked about when the book closes, under a remembered answer of their own; Escape keeps the book](2026-12-21-unwritten-page-changes-are-asked-about-when-the.md) - unconfirmed
 * [View > Bars names the bars' submenu](2026-12-21-view-bars-names-the-bars-submenu.md) - unconfirmed
+* [Books added to the library are made smaller with the question's own options; only the switch and the shrink are options apart](2026-12-25-books-added-to-the-library-are-made-smaller.md) - unconfirmed
+* [Books with damaged files are left alone by the space-saving commands, a shrink that keeps the original in the trash excepted](2026-12-25-books-with-damaged-files-are-left-alone-by-the.md) - unconfirmed, replaced
+* [Books with damaged files are left alone by every step that makes books smaller, the shrink included, unless the question ticks them](2026-12-25-books-with-damaged-files-are-left-alone-by.md) - unconfirmed
+* [File > Recent lists only files opened in MComix](2026-12-25-file-recent-lists-only-files-opened-in-mcomix.md) - unconfirmed
+* [\"Make books smaller\" is one question with four ticks, in the library and in the main window](2026-12-25-make-books-smaller-is-one-question-with-four.md) - unconfirmed
+* [The main window offers \"Free up space…\" for any archive of files, a RAR without rar included](2026-12-25-the-main-window-offers-free-up-space-for-any.md) - unconfirmed
+* [The option 'repack added books' repacks what is new to the library, never a book that only moved](2026-12-25-the-option-repack-added-books-repacks-what-is.md) - unconfirmed, replaced
 
 ## How this installation works
 
@@ -231,14 +238,14 @@
 * [Windows tests run on every push](2026-10-03-windows-tests-run-on-every-push.md) - unconfirmed, replaced
 * [Leads and issues in the loop's own order](2026-10-10-leads-and-issues-in-the-loop-s-own-order.md) - unconfirmed
 * [Behaviour questions are settled by what a user would naturally expect](2026-10-16-behaviour-questions-are-settled-by-what-a-user.md) - unconfirmed
-* [Menus, dialogs and defaults are the loop's to redesign](2026-10-17-menus-dialogs-and-defaults-are-the-loop-s-to.md) - unconfirmed
+* [Menus, dialogs and defaults are the loop's to redesign](2026-10-17-menus-dialogs-and-defaults-are-the-loop-s-to.md) - unconfirmed, replaced
 * [The Wine command-line crash is not seen on Windows](2026-10-29-the-wine-command-line-crash-is-not-seen-on.md) - unconfirmed
-* [The loop may add features and improve existing ones](2026-10-30-the-loop-may-add-features-and-improve-existing.md) - unconfirmed
+* [The loop may add features and improve existing ones](2026-10-30-the-loop-may-add-features-and-improve-existing.md) - unconfirmed, replaced
 * [A release request first checks the loop's notes](2026-11-01-a-release-request-first-checks-the-loop-s-notes.md) - unconfirmed
 * [The user orders a release, the loop writes its commit](2026-11-03-the-user-orders-a-release-the-loop-writes-its.md) - unconfirmed
 * [Optimising and refactoring is a standing order, paused after three fruitless looks in a row](2026-11-18-optimising-and-refactoring-is-a-standing-order.md) - unconfirmed, replaced
 * [Duplicated test code is consolidated in batches, and new tests use the shared helpers](2026-11-19-duplicated-test-code-is-consolidated-in-batches.md) - unconfirmed
-* [An iteration goes on while work worth doing remains, refactor looks above all](2026-11-21-an-iteration-goes-on-while-work-worth-doing.md) - unconfirmed
+* [An iteration goes on while work worth doing remains, refactor looks above all](2026-11-21-an-iteration-goes-on-while-work-worth-doing.md) - unconfirmed, replaced
 * [An iteration works until its room runs out, refactor looks above all](2026-11-21-an-iteration-works-until-its-room-runs-out.md) - unconfirmed, replaced
 * [The test suite runs on 8 workers; its memory is lowered by making tests hold less](2026-11-21-the-test-suite-runs-on-8-workers-its-memory-is.md) - unconfirmed
 * [fuzz.yml runs on push only, with no weekly schedule](2026-11-27-fuzz-yml-runs-on-push-only-with-no-weekly.md) - unconfirmed
@@ -263,8 +270,11 @@
 * [The loop critiques the user's rulings and requests before it implements them](2026-12-16-the-loop-critiques-the-user-s-rulings-and.md) - unconfirmed, replaced
 * [The suite timeout stays at 60 seconds](2026-12-16-the-suite-timeout-stays-at-60-seconds.md) - unconfirmed
 * [Translations of new strings are the loop's choice](2026-12-16-translations-of-new-strings-are-the-loop-s.md) - unconfirmed
-* [Optimising and refactoring is a standing order, paused after three fruitless looks in a row](2026-12-18-optimising-and-refactoring-is-a-standing-order.md) - unconfirmed
+* [Optimising and refactoring is a standing order, paused after three fruitless looks in a row](2026-12-18-optimising-and-refactoring-is-a-standing-order.md) - unconfirmed, replaced
 * [The loop critiques the user's rulings and requests before it implements them, and reviews the rulings once per release cycle](2026-12-18-the-loop-critiques-the-user-s-rulings-and.md) - unconfirmed
 * [windows-tests.yml runs on the same pushes and pull requests as tests.yml](2026-12-18-windows-tests-yml-runs-on-the-same-pushes-and.md) - unconfirmed
 * [Interface design: a placement, size or look is weighed on every criterion, measured and rendered before it is recommended or committed](2026-12-20-interface-design-a-placement-size-or-look-is.md) - unconfirmed
 * [Work plans: a multi-commit item is split into lettered parts first](2026-12-20-work-plans-a-multi-commit-item-is-split-into.md) - unconfirmed
+* [During the Rust rewrite the loop makes fixes only, on reports](2026-12-22-during-the-rust-rewrite-the-loop-makes-fixes.md) - confirmed
+* [CI: pip installs come from hashed lock files, which Dependabot updates weekly](2026-12-23-ci-pip-installs-come-from-hashed-lock-files.md) - unconfirmed
+* [Branch-Protection of the Scorecard stays at 8](2026-12-25-branch-protection-of-the-scorecard-stays-at-8.md) - unconfirmed

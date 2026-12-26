@@ -4,7 +4,7 @@ title: "A Wayland compositor for a probe: headless cage or sway, wtype, a pointe
 tags: [gtk]
 sources:
   - { resource: "repo:test/__init__.py" }
-generated: { by: claude-code/claude-opus-5-6, at: "2026-12-22T00:54:12Z" }
+generated: { by: claude-code/claude-opus-5-6, at: "2026-12-25T00:36:02Z" }
 ---
 
 What shows only on Wayland (GTK's own key repeat, an input method, a synthesized motion, a dialog the compositor places) runs in a compositor of the probe's own, headless and sealed. The guard refuses `cage` and `sway` without `WLR_BACKENDS=headless`, without `sealed.sh` or without a timeout.
@@ -42,6 +42,8 @@ A configuration file with `xwayland disable`, `output HEADLESS-1 resolution 1920
 
 - With `WLR_LIBINPUT_NO_DEVICES=1` there is no mouse, and `swaymsg seat - cursor set <x> <y>` moves a cursor no client sees: `WAYLAND_DEBUG=1` shows `wl_seat.capabilities(0)`, no wl_pointer, no enter, no motion. wtype has no pointer.
 - `python3 STATE/probes/vptr.py X Y SECS [--click]` puts a virtual one at X,Y of the output through zwlr_virtual_pointer_manager_v1, which both compositors offer, holds it there unmoved for SECS and, with `--click`, presses the left button once. It is written on pywayland and generates the protocol's module from the .xml beside it at each start, so there is nothing to build. (It replaced vptr.c on 2026-12-22, which took every output for 1920x1080: asked for 640,360 in cage's 1280x720 it pointed at 427,240.) A fullscreened window lies at 0,0, so the point from `compute_point()` plus `get_surface_transform()` is the output's. Start it from the probe once the window is up, or before the probe (`python3 vptr.py 960 540 30 & sleep 1; ...`) and stop it by its process id.
+- `--hold HELD` presses and keeps still for HELD seconds, and `--to X2 Y2` carries the button there before letting go: a real drag. STATE/probes/wayland_hold.py uses both on the archive editor's grid (copy it under test/ as test_zz_hold.py; it needs PROBES and OUT) and prints the cell's state flags, the focus and `is_active()` as they change, with a grim shot at each change. A shot can be one frame older than the flags printed beside it.
+- **A window in a headless compositor is never active without a keyboard on the seat:** `is_active()` stayed False and the cells were drawn as in a background window until the probe started `wtype -s 40000 -k Shift_L`, which holds a virtual keyboard while it waits. Kill it by its process id at the end.
 - STATE/probes/fullscreen_rest_flicker.py is what measured issue 73 (below) beside a running vptr.
 
 ## A screenshot
@@ -61,3 +63,7 @@ The result is in `OUT/out.txt`: `grep -a '^PROBE'`, among many lines of GTK's ab
 ## What a real pointer showed: issue 73
 
 (at 9f2438dd) On the tree before 5900ff75 the pointer hid at 2.45 s and a motion at the same place reached the page area 0.04 s later, then again every 2 s, and the Leave fullscreen button was back at the end. sway sent no wl_pointer.motion: GTK made those up. With the button kept hidden (pointer_moved() returning at once) there was no motion and the pointer stayed hidden; with the pointer's hide disabled and the button left on, the motions came every 2 s. So the button going away, a change of what lies under the pointer, makes GTK synthesize the motion, and the cursor going away does not. Under Xvfb (X11) the same tree got no such motion, with the button or without it, in a real fullscreen or not. At 9f2438dd under sway: hidden at 2.07 s, no motion, the button gone. GTK hides the cursor properly: `wl_pointer.set_cursor(serial, surface)` and `attach(nil)` on that surface, a cursor with no content; a named cursor goes through `wp_cursor_shape_device_v1.set_shape`.
+
+(at a1bfd054) The whole suite under headless cage: 13 failures, all assumptions of the tests. Twelve concern the size of a window, which cage makes as large as its output, and pass in floating sway; test_file_browser.py MenuTest::test_a_right_click_on_a_row_selects_it_beside_them_none takes a wrong spot for padding in both. Neither compositor takes the maximizing of a window back, so what a window returns to can be read (get_default_size()) but not seen.
+
+- (added at 27a55799, 2026-12-25) **A crash at exit shows only in a whole process, on Wayland, by its status**: STATE/probes/exit106/try.sh <checkout> <close|quit> starts MComix under cage with a home of its own, focuses a cover, closes the window and prints the process's status (139 is SIGSEGV). It showed issue #106 before the fix (close 139, quit 0) and 0 after. No test in the suite can: it ends its process with os._exit().

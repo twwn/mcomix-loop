@@ -4,7 +4,7 @@ title: The test suite under Wine
 tags: [windows]
 sources:
   - { resource: "repo:mcomix/portability.py" }
-generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-13T05:12:48Z" }
+generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-25T00:36:02Z" }
 ---
 
 Runs pytest with MSYS2's UCRT64 python3.exe under Wine, on an export of HEAD in STATE/scratch/wine/tree (`rm -rf tree; mkdir tree; git archive HEAD | tar -x -C tree`, then copy changed files in). It needs the MSYS2 tree STATE/probes/wine_windows_build.sh unpacks (scratch/wine/msys/root) and pure-Python pytest, _pytest, pluggy, iniconfig, pygments copied from the host's site-packages into scratch/wine/pylib (PYTHONPATH). Run it as `<skill>/scripts/sealed.sh timeout -k 5 300 STATE/probes/wine_pytest.sh test/<file>.py -q -p no:warnings > out.txt` and grep the file. (corrected 2026-12-04: it starts its own Xvfb, so no xvfb-run round it, and it runs sealed like every run of MComix code; checked with test_tools.py, 46 passed)
@@ -44,3 +44,5 @@ A RAR made on Windows, without Windows: `rar a` on Linux writes host Unix and th
 
 - (added at 8f5cbcee, 2026-12-19) **Wine's keymap has no function or editing keys**: test/__init__.py `key_typed()` raises "the keymap has no key for 65478" (F9), 65474 (F5), 65535 (Delete), 65471 (F2), and for 32 (space) and 99 (c) in some tests, under wine_pytest.sh. At 7ffa18c8, test_shelf.py and test_collection_area.py failed 25 tests this way under Wine and passed on Linux and on the Windows runner. Count these out before blaming a change: `grep -E "^E  +[A-Za-z]+Error" out.txt | sed -E 's/[0-9]{3,}/N/g' | sort | uniq -c`.
 - (added at 8f5cbcee, 2026-12-19) **A CI flake can reproduce under Wine where Linux never shows it**: Wine's slower main loop moved a late GTK signal past the test's own step. CoversDrawnAgainTest's "10 covers" (twice on the CI) failed in seven runs of eight under Wine and never in hundreds of Linux runs. Before calling a rare CI failure unreproducible, run the one test class under Wine three times.
+
+- (added at 81f35d4b, 2026-12-25) **Run only the tests a range of commits added or changed**: compare the bodies of the test methods with `ast` between the two commits and pass the node ids, a few files a run: 42 tests in five runs of 9 to 13 s. All 42 in one run, with an outer `timeout 200` below the script's own limit, gave 124 and no line of output, because the script prints its log only when a run ends: set WINE_RUN_TIMEOUT (50) and WINE_TEST_TIMEOUT (20) below the outer timeout, and the stuck test is named. One prefix has one wineserver, so runs go one after another, never at once.

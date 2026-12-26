@@ -8,7 +8,7 @@ sources:
   - { resource: "repo:test/test_page_image.py" }
   - { resource: "repo:test/test_properties_dialog.py" }
   - { resource: "repo:test/test_main_window.py" }
-generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-15T13:58:56Z" }
+generated: { by: mcomix-loop/claude-opus-5-5, at: "2026-12-25T16:57:36Z" }
 ---
 
 From the first Windows CI run (7d665a52, 123 failed, 14 errors) and the fixes after it:
@@ -47,3 +47,4 @@ From the first Windows CI run (7d665a52, 123 failed, 14 errors) and the fixes af
 - (2026-12-15, at 67f049a0) **Case on a case-blind file system**: the open book is kept as `tools.disk_spelling()` spells it; the library stores a path as given (abspath only). Compare the two with `tools.same_path()`, and in a test patch `tools._CASE_BLIND` to True to see the Windows behaviour on Linux; Wine has it True already.
 - (added at 6e2ef97e) **A directory junction is not a symbolic link.** os.path.islink() and DirEntry.is_dir(follow_symlinks=False) take it for a plain folder, and os.walk() goes into it; os.path.isjunction() and DirEntry.is_junction() (Python 3.12) tell it apart. A walk that passes over linked folders checks both (tools.walk_outside_trash, file_provider's shelf walk and _is_folder, since 0f513b19). test.junction(test, target, link) makes a real one with _winapi.CreateJunction and skips off Windows; Wine makes and reports them as Windows does (islink False, isjunction True, os.walk enters).
 - (added at 6e2ef97e) **A file MComix has just written, or a program has just read, is removed or renamed through portability.once_closed() / rename_once_closed()**, since a virus scanner holds it for a moment; a bare os.unlink() in a finally clause fails the page. Audit: `git grep -nE "os\.(unlink|remove)\(" -- mcomix` and read each hit (REJECTED holds the 79098bff run). test.removal_held_once(*patterns) and replace_held_once() have os.remove/os.unlink or os.replace refuse once with winerror 32, on Linux as well.
+- (at 27a01833) **patch.object(<module>.sys, 'platform', 'linux') is the whole process's**: on Windows every other module then takes its Linux path (os.major does not exist there). Give the one module a sys of its own: patch.object(<module>, 'sys', types.SimpleNamespace(platform='linux')). test_openwith_command.py:246, test_file_browser.py:1143 and 1160, test_single_instance.py:258 and test_windows_build.py:312 still replace it for the process, around code that reaches nothing else.

@@ -15,11 +15,18 @@ the outer timeout killed once left its mutant in place, and the next slice
 ran on that tree. Each test run gets PER_RUN seconds, its whole process group
 killed after; choose slices that fit the outer timeout.
 
+Nothing here may leave bytecode in <tree>. Python takes a .pyc for current when
+the source's time in whole seconds and its size match, and a file put back has
+the second of its mutant: a mutant of the same size (`+` for `-`) would stay in
+force for every later mutant in another file. So the __pycache__ folders are
+removed at the start, and the test runs write none.
+
 Run it as any probe that imports MComix: sealed, under xvfb-run, inside
 timeout. Pure stdlib; it imports nothing of MComix itself."""
 import json
 import os
 import pathlib
+import shutil
 import signal
 import subprocess
 import sys
@@ -38,6 +45,9 @@ for left in tree.rglob('*.mutant-orig'):
     os.replace(left, left.with_name(left.name[:-len('.mutant-orig')]))
     print('put back', left.relative_to(tree), flush=True)
 
+for cache in list(tree.rglob('__pycache__')):
+    shutil.rmtree(cache)
+
 for i in range(lo, min(hi, len(mutants))):
     m = mutants[i]
     path = tree / m['file']
@@ -55,7 +65,8 @@ for i in range(lo, min(hi, len(mutants))):
             [sys.executable, '-m', 'pytest', '-q', '-p', 'no:cacheprovider',
              '-n', WORKERS, '-x', *m['tests']],
             cwd=tree, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-            start_new_session=True)
+            start_new_session=True,
+            env=os.environ | {'PYTHONDONTWRITEBYTECODE': '1'})
         try:
             out, _ = run.communicate(timeout=PER_RUN)
             lines = out.strip().splitlines()

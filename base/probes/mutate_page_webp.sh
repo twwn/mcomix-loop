@@ -1,6 +1,9 @@
 #!/bin/sh
 # Each mutation of archive_packer.py must fail at least one WebP test.
 [ -f mcomix/constants.py ] || { echo "run it from the checkout" >&2; exit 1; }
+# No .pyc of a mutant may stay in the checkout: one of the same size and second
+# as the file put back would be loaded in its place.
+export PYTHONDONTWRITEBYTECODE=1
 F=mcomix/archive_packer.py
 B=$(mktemp)
 cp "$F" "$B"
