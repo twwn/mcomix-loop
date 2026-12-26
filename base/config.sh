@@ -68,8 +68,8 @@ SWEEP_CALLS=40
 # takes until sweeps.log has measured it (5 to 7 on the author's plan).
 # WEEK_RESERVE is the percent of the 7-day window left to your own sessions:
 # past 100 minus it, the loop starts nothing new until the week resets.
-WINDOW_RESERVE=10
-WEEK_RESERVE=15
+WINDOW_RESERVE=3
+WEEK_RESERVE=8
 SWEEP_LENS_COST=7
 
 # The only GitHub writes the guard lets through. ISSUES_REPO (owner/name):
